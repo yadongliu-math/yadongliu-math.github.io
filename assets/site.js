@@ -8,10 +8,11 @@
 
   document.documentElement.classList.add('js');
   button.hidden = false;
+  const isChinese = document.documentElement.lang.toLowerCase().startsWith('zh');
 
   const setOpen = (open) => {
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Close' : 'Menu';
+    button.textContent = isChinese ? (open ? '关闭' : '菜单') : (open ? 'Close' : 'Menu');
     navigation.classList.toggle('is-open', open);
   };
 

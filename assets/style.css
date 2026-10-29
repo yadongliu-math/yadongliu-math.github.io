@@ -986,3 +986,80 @@ main:focus {
   }
 
 }
+
+/* Equivalent language pages share the original visual identity. */
+.main-nav > .language-link {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: .35rem .7rem;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+html[lang="zh-CN"] {
+  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --serif: 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif SC', SimSun, Georgia, serif;
+}
+
+html[lang="zh-CN"] h1,
+html[lang="zh-CN"] h2 {
+  letter-spacing: .025em;
+  line-height: 1.4;
+}
+
+html[lang="zh-CN"] .main-nav {
+  gap: 1.4rem;
+}
+
+html[lang="zh-CN"] .main-nav > a {
+  white-space: nowrap;
+}
+
+html[lang="zh-CN"] .intro-description {
+  max-width: 640px;
+  line-height: 2;
+}
+
+.name-english {
+  display: inline-block;
+  margin-left: .7rem;
+  color: var(--muted);
+  font: 400 1.65rem Georgia, 'Times New Roman', serif;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+html[lang="zh-CN"] .eyebrow {
+  letter-spacing: .12em;
+}
+
+html[lang="zh-CN"] .publication h3[lang="en"] {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+}
+
+@media (min-width: 701px) and (max-width: 980px) {
+  html[lang="zh-CN"] .main-nav {
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 700px) {
+  html[lang="zh-CN"] .main-nav {
+    gap: 0;
+  }
+
+  .main-nav > .language-link {
+    width: auto;
+    margin-top: .5rem;
+    padding: .4rem .8rem;
+  }
+
+  .name-english {
+    font-size: 1.3rem;
+    margin-left: .5rem;
+  }
+}
+
+html[lang="zh-CN"] .inline-links .footer-divider {
+  display: none;
+}
