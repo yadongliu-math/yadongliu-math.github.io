@@ -1,5 +1,17 @@
 [
   {
+    "id": "2611.33754",
+    "year": 2026,
+    "status": "preprint",
+    "title": "A Nonlocal Allen–Cahn Model for Volume-Constrained Wetting and Its Multi-Structure-Preserving Discretization",
+    "authors": "Yadong Liu, Nan Lu, Zhonghua Qiao, and Yuze Zhang",
+    "venue": "Preprint, 2026",
+    "topics": [
+      "free-boundaries",
+      "two-phase"
+    ]
+  },
+  {
     "id": "2610.22090",
     "year": 2026,
     "status": "preprint",
