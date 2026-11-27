@@ -1,6 +1,6 @@
 :root {
   color-scheme: light dark;
-  font-size: 107%;
+  font-size: 112%;
   --njnu-green: #1e6843;
   --paper: light-dark(#fff, #1d2420);
   --ink: light-dark(#202a24, #eff3ef);
@@ -41,7 +41,7 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
 .container {
   width: 100%;
-  max-width: 50.5rem;
+  max-width: 48.25rem;
   min-width: 0;
   margin-inline: auto;
 }
@@ -194,7 +194,7 @@ address { font-style: normal; }
 }
 
 /* Interior pages share the homepage masthead and palette. */
-.main-nav :is([aria-current="page"], [data-active="true"]) {
+.main-nav [aria-current="page"] {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: .2em;
