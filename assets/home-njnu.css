@@ -75,7 +75,7 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
 .home-intro {
   display: grid;
-  grid-template: "identity photo" auto "bio photo" auto / minmax(0, 1fr) clamp(5.2rem, 14vw, 7.7rem);
+  grid-template: "identity photo" auto "bio photo" auto / minmax(0, 1fr) clamp(6.7rem, 22vw, 11.44rem);
   align-items: start;
   gap: .72rem clamp(.85rem, 3.5vw, 2rem);
   padding-block: 1.55rem 1.25rem;
@@ -183,7 +183,8 @@ address { font-style: normal; }
   .main-nav { column-gap: .55rem; }
 
   .home-intro {
-    grid-template: "identity photo" auto "bio bio" auto / minmax(0, 1fr) clamp(4.8rem, 18vw, 6.3rem);
+    grid-template: "identity photo" auto "bio bio" auto / minmax(0, 1fr) clamp(5.58rem, 29.3vw, 7.98rem);
+    column-gap: clamp(.45rem, 2.8vw, .7rem);
     padding-block: 1.17rem 1rem;
   }
 }
