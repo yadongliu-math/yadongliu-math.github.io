@@ -1,0 +1,190 @@
+:root {
+  color-scheme: light dark;
+  --njnu-green: #1e6843;
+  --paper: light-dark(#fff, #1d2420);
+  --ink: light-dark(#202a24, #eff3ef);
+  --muted: light-dark(#56635b, #bfcbc2);
+  --link: light-dark(var(--njnu-green), #a5d8b8);
+  --line: light-dark(#dce5dd, #46594c);
+  --body-font: Arial, 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --heading-font: Georgia, 'Songti SC', 'Noto Serif SC', SimSun, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding-inline: clamp(1rem, 5vw, 2.8rem);
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 .966rem/1.56 var(--body-font);
+  overflow-wrap: anywhere;
+}
+
+h1, h2, h3, p, figure, ul, address { margin: 0; }
+
+a { color: var(--link); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: .18em; }
+a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute;
+  inset: .4rem auto auto .4rem;
+  transform: translateY(calc(-100% - .5rem));
+  z-index: 1;
+  padding: .45rem .7rem;
+  background: var(--paper);
+}
+
+.skip-link:focus { transform: none; }
+
+.container {
+  width: 100%;
+  max-width: 46rem;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.site-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .45rem 1rem;
+  padding-block: .76rem;
+  border-block-end: 3px solid var(--njnu-green);
+}
+
+.njnu-wordmark {
+  display: block;
+  width: clamp(11.3rem, 25vw, 14.4rem);
+  height: auto;
+  background: #fff;
+}
+
+.main-nav,
+.inline-links,
+.paper-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .25rem .8rem;
+}
+
+.main-nav { font-size: .85rem; }
+
+.home-intro {
+  display: grid;
+  grid-template: "identity photo" auto "bio photo" auto / minmax(0, 1fr) clamp(5.2rem, 14vw, 7.7rem);
+  align-items: start;
+  gap: .72rem clamp(.85rem, 3.5vw, 2rem);
+  padding-block: 1.55rem 1.25rem;
+}
+
+.intro-identity { grid-area: identity; min-width: 0; }
+.intro-body { grid-area: bio; min-width: 0; }
+.portrait { grid-area: photo; }
+
+h1 {
+  margin-bottom: .34rem;
+  font: 500 clamp(1.95rem, 5vw, 3.05rem)/1.13 var(--heading-font);
+  letter-spacing: -.018em;
+}
+
+html[lang="zh-CN"] h1 { letter-spacing: normal; }
+
+h1 span {
+  display: inline-block;
+  color: var(--muted);
+  font-size: .52em;
+  letter-spacing: normal;
+}
+
+.position { font-weight: 600; }
+.affiliation { color: var(--link); }
+
+.portrait img { display: block; width: 100%; height: auto; }
+
+.portrait figcaption {
+  margin-top: .33rem;
+  color: var(--muted);
+  font-size: .68rem;
+  line-height: 1.43;
+}
+
+.inline-links { margin-top: .55rem; font-size: .84rem; }
+
+.content-section {
+  border-block-start: 1px solid var(--line);
+  padding-block: .9rem;
+}
+
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .2rem .8rem;
+  margin-bottom: .48rem;
+}
+
+.section-heading h2 { color: var(--link); font: 500 1.33rem/1.24 var(--heading-font); }
+.section-heading a { font-size: .81rem; }
+.research-topics { display: grid; padding-inline-start: 1.08rem; gap: .43rem; }
+.research-item::marker { color: var(--link); }
+
+.research-item h3,
+.publication h3 { font: 600 .97rem/1.36 var(--body-font); }
+
+.research-item h3 a,
+.publication h3 a { color: inherit; }
+
+.research-item h3 a:hover,
+.publication h3 a:hover { color: var(--link); }
+
+.research-item p,
+.paper-meta { color: var(--muted); font-size: .82rem; }
+
+.publication { padding-block: .5rem; }
+.publication + .publication { border-block-start: 1px solid var(--line); }
+.paper-meta { display: flex; flex-wrap: wrap; column-gap: .8rem; }
+.paper-links { font-size: .8rem; }
+
+.contact-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem 1.65rem;
+  font-size: .83rem;
+}
+
+address { font-style: normal; }
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .2rem .8rem;
+  padding-block: .75rem 1rem;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .75rem;
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: .55rem .64rem;
+  }
+
+  .njnu-wordmark { grid-row: 1; }
+  .main-nav { column-gap: .55rem; }
+
+  .home-intro {
+    grid-template: "identity photo" auto "bio bio" auto / minmax(0, 1fr) clamp(4.8rem, 18vw, 6.3rem);
+    padding-block: 1.17rem 1rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .main-nav { align-items: center; }
+  .main-nav a { display: inline-flex; min-block-size: 2.75rem; align-items: center; }
+}

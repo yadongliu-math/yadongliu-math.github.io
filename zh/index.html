@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="light dark">
     <title>刘亚东 | 数学与偏微分方程</title>
     <meta
       name="description"
@@ -17,8 +17,7 @@
       content="刘亚东，南京师范大学数学科学学院讲师。研究方向为非线性偏微分方程、自由边界问题、两相流与流固耦合。"
     >
     <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="../assets/style.css">
-    <script src="../assets/site.js" defer></script>
+    <link rel="stylesheet" href="../assets/home-njnu.css">
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -43,42 +42,40 @@
   <body>
     <a class="skip-link" href="#main">跳至正文</a>
 
-    <!-- Shared header and navigation. -->
-    <header class="site-header">
-      <div class="container header-inner">
-        <a href="index.html" class="brand">刘亚东 <span lang="en">Yadong Liu</span></a>
-        <button class="menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" hidden>菜单</button>
-        <nav class="main-nav" id="main-navigation" aria-label="主导航">
-          <a href="index.html" aria-current="page">首页</a>
-          <a href="research/index.html">研究方向</a>
-          <a href="publications/index.html">学术论文</a>
-          <a href="teaching/index.html">教学</a>
-          <a href="cv/index.html">简历</a>
-          <a class="language-link" href="../index.html" lang="en" hreflang="en" aria-label="View this page in English">English</a>
-        </nav>
-      </div>
+    <header class="site-header container">
+      <nav class="main-nav" id="main-navigation" aria-label="主导航">
+        <a href="research/index.html">研究方向</a>
+        <a href="publications/index.html">学术论文</a>
+        <a href="teaching/index.html">教学</a>
+        <a href="cv/index.html">简历</a>
+        <a class="language-link" href="../index.html" lang="en" hreflang="en" aria-label="View this page in English">English</a>
+      </nav>
+      <img
+        class="njnu-wordmark"
+        src="../assets/njnu-bilingual-wordmark.png"
+        alt="南京师范大学校徽与中英文校名"
+        width="867"
+        height="179"
+      >
     </header>
 
     <!-- Page content. -->
     <main id="main" class="container" tabindex="-1">
-      <section class="home-intro">
-        <div>
-          <p class="eyebrow">南京师范大学 · 数学科学学院</p>
-          <h1>刘亚东 <span class="name-english" lang="en">Yadong Liu</span></h1>
+      <section class="home-intro" aria-labelledby="page-title">
+        <div class="intro-identity">
+          <h1 id="page-title">刘亚东 <span class="name-english" lang="en">Yadong Liu</span></h1>
           <p class="position">讲师</p>
           <p class="affiliation">南京师范大学 · 数学科学学院</p>
+        </div>
+        <div class="intro-body">
           <p class="intro-description">
             我于2024年2月加入南京师范大学数学科学学院，任讲师。此前在德国雷根斯堡大学从事博士后研究，并在该校完成博士研究工作，师从 <a href="https://www.uni-regensburg.de/mathematik/prof-dr-helmut-abels" target="_blank" rel="noopener noreferrer" lang="en">Helmut Abels</a> 教授。本科与硕士均毕业于南京信息工程大学。
           </p>
           <div class="inline-links">
             <a href="https://arxiv.org/a/liu_y_23.html" target="_blank">arXiv</a>
-            <span class="footer-divider">·</span>
             <a href="https://orcid.org/0000-0003-3636-9523" target="_blank">ORCID</a>
-            <span class="footer-divider">·</span>
             <a href="https://scholar.google.com/citations?hl=en&user=s7woiOIAAAAJ&view_op=list_works&sortby=pubdate" target="_blank">Google Scholar</a>
-            <span class="footer-divider">·</span>
             <a href="https://mathscinet.ams.org/mathscinet/author?authorId=1306594" target="_blank">MathSciNet</a>
-            <span class="footer-divider">·</span>
             <a href="https://www.researchgate.net/profile/Yadong-Liu-4" target="_blank">ResearchGate</a>
           </div>
         </div>
@@ -99,27 +96,24 @@
           <h2 id="research-heading">研究方向</h2>
           <a href="research/index.html">研究概览</a>
         </div>
-        <div class="research-grid">
-          <article class="research-item">
-            <p class="index">01</p>
+        <ul class="research-topics">
+          <li class="research-item">
             <h3>
               <a href="research/index.html#two-phase-flows">两相流与奇异极限</a>
             </h3>
             <p>
               弥散界面模型、不可压缩极限，以及从相场模型到尖锐界面模型的极限过程。
             </p>
-          </article>
-          <article class="research-item">
-            <p class="index">02</p>
+          </li>
+          <li class="research-item">
             <h3>
               <a href="research/index.html#fluid-structure-interaction">流固耦合</a>
             </h3>
             <p>
               流体与弹性结构耦合系统的适定性及奇异极限。
             </p>
-          </article>
-          <article class="research-item">
-            <p class="index">03</p>
+          </li>
+          <li class="research-item">
             <h3>
               <a href="research/index.html#free-boundaries-complex-fluids">
                 自由边界与复杂流体
@@ -128,8 +122,8 @@
             <p>
               移动接触线、体相–表面耦合，以及不可压缩黏弹性两相流。
             </p>
-          </article>
-        </div>
+          </li>
+        </ul>
       </section>
 
       <section class="content-section" aria-labelledby="recent-heading">
@@ -145,8 +139,10 @@
                 Multi-Structure-Preserving Discretization
               </a>
             </h3>
-            <p class="authors" lang="en">Yadong Liu, Nan Lu, Zhonghua Qiao, and Yuze Zhang</p>
-            <p class="venue">预印本，2026年</p>
+            <div class="paper-meta">
+              <p class="authors" lang="en">Yadong Liu, Nan Lu, Zhonghua Qiao, and Yuze Zhang</p>
+              <p class="venue">预印本，2026年</p>
+            </div>
             <div class="paper-links">
               <a href="https://arxiv.org/abs/2611.33754">arXiv:2611.33754</a>
               <a
@@ -165,8 +161,10 @@
                 elastic beam
               </a>
             </h3>
-            <p class="authors" lang="en">Yadong Liu</p>
-            <p class="venue">预印本，2026年</p>
+            <div class="paper-meta">
+              <p class="authors" lang="en">Yadong Liu</p>
+              <p class="venue">预印本，2026年</p>
+            </div>
             <div class="paper-links">
 
               <a href="https://arxiv.org/abs/2610.22090">arXiv:2610.22090</a>
@@ -185,8 +183,10 @@
                 Higher Order Convergence for the Sharp Interface Limit of 3D Navier–Stokes/Allen–Cahn Systems
               </a>
             </h3>
-            <p class="authors" lang="en">Helmut Abels, Mingwen Fei, Yadong Liu, and Maximilian Moser</p>
-            <p class="venue">预印本，2026年</p>
+            <div class="paper-meta">
+              <p class="authors" lang="en">Helmut Abels, Mingwen Fei, Yadong Liu, and Maximilian Moser</p>
+              <p class="venue">预印本，2026年</p>
+            </div>
             <div class="paper-links">
 
               <a href="https://arxiv.org/abs/2606.30532">arXiv:2606.30532</a>
@@ -201,9 +201,11 @@
         </div>
       </section>
 
-      <section class="content-section home-bottom">
-        <div>
-          <h2>联系方式</h2>
+      <section class="content-section" aria-labelledby="contact-heading">
+        <div class="section-heading">
+          <h2 id="contact-heading">联系方式</h2>
+        </div>
+        <div class="contact-details">
           <address class="contact-lines">
             南京师范大学数学科学学院<br>
             江苏省南京市栖霞区文苑路1号<br>
@@ -217,15 +219,12 @@
       </section>
     </main>
 
-    <!-- Shared footer. -->
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          © 2026 刘亚东 <span class="footer-divider">/</span> 南京师范大学
-        </div>
-        <div>
-          最后更新：2026年11月26日
-        </div>
+    <footer class="site-footer container">
+      <div>
+        © 2026 刘亚东 <span class="footer-divider">/</span> 南京师范大学
+      </div>
+      <div>
+        最后更新：2026年11月26日
       </div>
     </footer>
   </body>
