@@ -1,5 +1,6 @@
 :root {
   color-scheme: light dark;
+  font-size: 107%;
   --njnu-green: #1e6843;
   --paper: light-dark(#fff, #1d2420);
   --ink: light-dark(#202a24, #eff3ef);
@@ -21,7 +22,7 @@ body {
   overflow-wrap: anywhere;
 }
 
-h1, h2, h3, p, figure, ul, address { margin: 0; }
+h1, h2, h3, p, figure, ul, ol, address { margin: 0; }
 
 a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; text-underline-offset: .18em; }
@@ -40,7 +41,7 @@ a:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
 
 .container {
   width: 100%;
-  max-width: 46rem;
+  max-width: 50.5rem;
   min-width: 0;
   margin-inline: auto;
 }
@@ -131,6 +132,9 @@ h1 span {
 .section-heading a { font-size: .81rem; }
 .research-topics { display: grid; padding-inline-start: 1.08rem; gap: .43rem; }
 .research-item::marker { color: var(--link); }
+.research-index-topics { gap: .85rem; }
+.research-index-topics .research-item { scroll-margin-top: 1rem; }
+.research-index-topics h2 { margin-bottom: .13rem; font: 600 1.12rem/1.35 var(--body-font); }
 
 .research-item h3,
 .publication h3 { font: 600 .97rem/1.36 var(--body-font); }
@@ -190,9 +194,7 @@ address { font-style: normal; }
 }
 
 /* Interior pages share the homepage masthead and palette. */
-.section-page .container { max-width: 54rem; }
-
-.section-page .main-nav :is([aria-current="page"], [data-active="true"]) {
+.main-nav :is([aria-current="page"], [data-active="true"]) {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: .2em;
