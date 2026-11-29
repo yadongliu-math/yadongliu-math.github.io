@@ -12,12 +12,14 @@ html {
   --light: #f7faf8;
   --white: #ffffff;
   --edge: clamp(1rem, 3.6vw, 2.7rem);
+  --site-width: 54rem;
   font: 400 1rem/1.58 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background: var(--white);
   text-align: start;
   overflow-wrap: anywhere;
   margin: 0;
+  padding-inline: var(--edge);
   min-height: 100vh;
 }
 #njnu-index *, #njnu-index *::before, #njnu-index *::after { box-sizing: border-box; }
@@ -35,7 +37,10 @@ html {
   background: var(--white); transform: translateY(-180%);
 }
 #njnu-index .skip:focus { transform: translateY(0); }
-#njnu-index .frame { max-width: 72rem; margin-inline: auto; padding-inline: var(--edge); }
+#njnu-index :is(.frame, .top, .bottom) {
+  max-width: var(--site-width);
+  margin-inline: auto;
+}
 #njnu-index .top {
   position: sticky;
   inset-block-start: 0;
@@ -50,7 +55,7 @@ html {
 }
 #njnu-index .wordmark { display: block; width: clamp(10.5rem, 23vw, 14rem); max-width: 100%; height: auto; }
 #njnu-index .primary {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .15rem clamp(.65rem, 2vw, 1.4rem);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .15rem clamp(.65rem, 2vw, 1.1rem);
 }
 #njnu-index .primary a {
   padding: .48rem 0 .36rem; border-bottom: 2px solid transparent;
@@ -114,7 +119,7 @@ html {
   border-top: 1px solid var(--line); padding-top: .75rem;
   margin-top: .95rem; font-size: .875rem; font-weight: 630;
 }
-#njnu-index .content { min-width: 0; padding: clamp(1.4rem, 4vw, 3rem) 0 2.6rem clamp(1.2rem, 5.1vw, 4.2rem); }
+#njnu-index .content { min-width: 0; padding: clamp(1.4rem, 4vw, 3rem) 0 2.6rem clamp(1.2rem, 5.1vw, 2.75rem); }
 #njnu-index .content:focus { outline: none; }
 #njnu-index .content h1:not(.profile-name) {
   font-size: clamp(2rem, 4.6vw, 3.35rem); letter-spacing: -.055em; font-weight: 750; line-height: 1.08;
@@ -178,7 +183,7 @@ html {
   #njnu-index .profile { margin-bottom: 1rem; }
 }
 @media (max-width: 430px) {
-  #njnu-index .frame { padding-inline: .9rem; }
+  #njnu-index { --edge: .9rem; }
   #njnu-index .profile-body { grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr); }
   #njnu-index .research-item, #njnu-index .timeline-row { grid-template-columns: minmax(0, 1fr); }
 }
