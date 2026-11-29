@@ -74,15 +74,26 @@ html {
   }
   #njnu-index .section-rail .section-nav {
     display: grid;
-    gap: 0;
-    padding: .65rem .9rem;
+    gap: .35rem;
+    padding: .65rem 0;
+    border-left: 0;
   }
-  #njnu-index .section-rail .section-nav p { padding-block: .25rem .35rem; }
-  #njnu-index .section-rail .section-nav a { padding-block: .28rem; }
+  #njnu-index .section-rail .section-nav p { padding: .25rem .9rem .35rem; }
+  #njnu-index .section-rail .section-nav a {
+    color: var(--white);
+    background: var(--green);
+    padding: .4rem .9rem;
+    font-weight: 650;
+    text-decoration: none;
+  }
+  #njnu-index .section-rail .section-nav a:hover {
+    background: #174f34;
+    text-decoration: underline;
+  }
   #njnu-index .section-rail .section-nav .sidebar-rule {
     display: block;
     border-top: 1px solid var(--line);
-    margin-block: .42rem .21rem;
+    margin: .42rem .9rem .21rem;
   }
 }
 #njnu-index .profile { min-width: 0; background: var(--tint); border-inline: 1px solid var(--line); }
@@ -102,7 +113,7 @@ html {
 #njnu-index .position { margin-top: .86rem; font-size: .875rem; line-height: 1.4; font-weight: 650; }
 #njnu-index .affiliation { margin-top: .34rem; font-size: .875rem; line-height: 1.48; color: #e3f2e9; }
 #njnu-index .profile-body { padding: clamp(.9rem, 2.2vw, 1.55rem); }
-#njnu-index .portrait img { display: block; width: min(100%, 10.2rem); height: auto; }
+#njnu-index .portrait img { display: block; width: 100%; height: auto; }
 #njnu-index .portrait figcaption { color: var(--muted); font-size: .8125rem; line-height: 1.45; margin-top: .55rem; }
 #njnu-index .contact { border-top: 1px solid var(--line); padding-top: .84rem; margin-top: 1.05rem; }
 #njnu-index .contact h2 { font-size: .98rem; color: var(--green); margin-bottom: .43rem; }
@@ -130,7 +141,7 @@ html {
 #njnu-index .section-heading a { font-size: .9rem; font-weight: 650; }
 #njnu-index .section-meta { color: var(--muted); font-size: .875rem; }
 #njnu-index .research-topics { border-left: 4px solid var(--green); padding: 0 clamp(.75rem, 2.5vw, 1.4rem); list-style: none; background: var(--light); }
-#njnu-index .research-item { display: grid; grid-template-columns: minmax(0, .87fr) minmax(0, 1.22fr); gap: .25rem 1rem; align-items: baseline; padding-block: .83rem; }
+#njnu-index .research-item { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: .25rem 1rem; align-items: baseline; padding-block: .83rem; }
 #njnu-index .research-item + .research-item { border-top: 1px solid var(--line); }
 #njnu-index :is(.research-item,.publication,.timeline-row) h3 { font-size: 1rem; font-weight: 700; line-height: 1.36; }
 #njnu-index .research-item h3 { color: var(--green); }
