@@ -12,14 +12,12 @@ html {
   --light: #f7faf8;
   --white: #ffffff;
   --edge: clamp(1rem, 3.6vw, 2.7rem);
-  --site-width: 54rem;
   font: 400 1rem/1.58 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background: var(--white);
   text-align: start;
   overflow-wrap: anywhere;
   margin: 0;
-  padding-inline: var(--edge);
   min-height: 100vh;
 }
 #njnu-index *, #njnu-index *::before, #njnu-index *::after { box-sizing: border-box; }
@@ -37,10 +35,7 @@ html {
   background: var(--white); transform: translateY(-180%);
 }
 #njnu-index .skip:focus { transform: translateY(0); }
-#njnu-index :is(.frame, .top, .bottom) {
-  max-width: var(--site-width);
-  margin-inline: auto;
-}
+#njnu-index .frame { max-width: 72rem; margin-inline: auto; padding-inline: var(--edge); }
 #njnu-index .top {
   position: sticky;
   inset-block-start: 0;
@@ -55,7 +50,7 @@ html {
 }
 #njnu-index .wordmark { display: block; width: clamp(10.5rem, 23vw, 14rem); max-width: 100%; height: auto; }
 #njnu-index .primary {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .15rem clamp(.65rem, 2vw, 1.1rem);
+  display: flex; flex-wrap: wrap; align-items: center; gap: .15rem clamp(.65rem, 2vw, 1.4rem);
 }
 #njnu-index .primary a {
   padding: .48rem 0 .36rem; border-bottom: 2px solid transparent;
@@ -99,7 +94,7 @@ html {
 #njnu-index .profile-name {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: .18em .42em;
   font-size: clamp(1.82rem, 3.55vw, 2.7rem);
-  line-height: 1.07; font-weight: 735; letter-spacing: -.055em;
+  line-height: 1.15; font-weight: 735; letter-spacing: -.015em;
 }
 #njnu-index .profile-name span {
   font-size: .56em; font-weight: 570; letter-spacing: .045em; color: #e3f2e9;
@@ -119,7 +114,7 @@ html {
   border-top: 1px solid var(--line); padding-top: .75rem;
   margin-top: .95rem; font-size: .875rem; font-weight: 630;
 }
-#njnu-index .content { min-width: 0; padding: clamp(1.4rem, 4vw, 3rem) 0 2.6rem clamp(1.2rem, 5.1vw, 2.75rem); }
+#njnu-index .content { min-width: 0; padding: clamp(1.4rem, 4vw, 3rem) 0 2.6rem clamp(1.2rem, 5.1vw, 4.2rem); }
 #njnu-index .content:focus { outline: none; }
 #njnu-index .content h1:not(.profile-name) {
   font-size: clamp(2rem, 4.6vw, 3.35rem); letter-spacing: -.055em; font-weight: 750; line-height: 1.08;
@@ -131,7 +126,7 @@ html {
   display: flex; align-items: baseline; justify-content: space-between;
   gap: .35rem .9rem; flex-wrap: wrap; margin-bottom: .65rem;
 }
-#njnu-index .section-heading h2 { font-size: clamp(1.33rem, 3.1vw, 1.95rem); line-height: 1.17; letter-spacing: -.036em; font-weight: 735; }
+#njnu-index .section-heading h2 { font-size: clamp(1.18rem, 2.25vw, 1.5rem); line-height: 1.17; letter-spacing: -.036em; font-weight: 735; }
 #njnu-index .section-heading a { font-size: .9rem; font-weight: 650; }
 #njnu-index .section-meta { color: var(--muted); font-size: .875rem; }
 #njnu-index .research-topics { border-left: 4px solid var(--green); padding: 0 clamp(.75rem, 2.5vw, 1.4rem); list-style: none; background: var(--light); }
@@ -183,7 +178,7 @@ html {
   #njnu-index .profile { margin-bottom: 1rem; }
 }
 @media (max-width: 430px) {
-  #njnu-index { --edge: .9rem; }
+  #njnu-index .frame { padding-inline: .9rem; }
   #njnu-index .profile-body { grid-template-columns: minmax(0, 6.25rem) minmax(0, 1fr); }
   #njnu-index .research-item, #njnu-index .timeline-row { grid-template-columns: minmax(0, 1fr); }
 }
