@@ -1,5 +1,8 @@
 const form = document.querySelector('#lookup-form');
 const quiz = document.querySelector('#quiz');
+const quizRecovery = document.querySelector('#quiz-recovery');
+const quizLoadStatus = document.querySelector('#quiz-load-status');
+const quizFallback = document.querySelector('#quiz-fallback');
 const nameInput = document.querySelector('#student-name');
 const idInput = document.querySelector('#student-id');
 const emailVerification = document.querySelector('#email-verification');
@@ -24,11 +27,16 @@ const codeField = { input: codeInput, errorMessage: document.querySelector('#cod
 const schoolStudentId = /^(?:[0-9]{5}|[0-9]{8,40})$/;
 const verificationErrors = new Set(['verification_required', 'invalid_email_code', 'email_throttled']);
 let activeRequest = null;
-let quizListRequest = 0;
+let quizListRequest = null;
 let quizzesRequiringVerification = new Set();
 let emailRequest = null;
 let resendAt = 0;
 let resendTimer = null;
+
+if (quizListUrl.origin !== window.location.origin) {
+  quizFallback.href = new URL('/', quizListUrl).href;
+  quizFallback.hidden = false;
+}
 
 function setFieldInvalid({ input, errorMessage, descriptionId }, invalid) {
   errorMessage.hidden = !invalid;
@@ -48,7 +56,7 @@ function setError(message = '') {
 }
 
 function setLoading(loading) {
-  submit.disabled = loading || !quiz.value;
+  submit.disabled = loading || quiz.disabled || !quiz.value;
   submit.textContent = loading ? '查询中…' : '查询成绩';
   form.setAttribute('aria-busy', String(loading));
   status.textContent = loading ? '正在查询成绩。' : '';
@@ -147,32 +155,57 @@ function updateQuizControls() {
   setLoading(false);
 }
 
+async function fetchQuizList(signal) {
+  const response = await fetch(quizListUrl, { cache: 'no-store', credentials: 'omit', signal });
+  if (!response.ok) throw new Error('Quiz list unavailable');
+  return (await response.json()).quizzes;
+}
+
 async function loadQuizzes() {
-  const requestId = ++quizListRequest;
+  quizListRequest?.abort();
+  const request = new AbortController();
+  quizListRequest = request;
+  const timeout = setTimeout(() => request.abort(), 8000);
   const selectedId = quiz.value;
   const wasRequired = verificationRequired();
   quiz.disabled = true;
   submit.disabled = true;
   demo.hidden = true;
+  quizRecovery.hidden = true;
+  if (!selectedId) quiz.replaceChildren(new Option('正在加载测验…', ''));
+  quizLoadStatus.textContent = '正在加载测验。';
   renderSendButton();
   try {
-    const response = await fetch(quizListUrl, { cache: 'no-store', credentials: 'omit' });
-    if (!response.ok) throw new Error('Quiz list unavailable');
-    const { quizzes } = await response.json();
-    if (requestId !== quizListRequest) return;
+    const quizzes = await fetchQuizList(request.signal).catch(error => {
+      if (request.signal.aborted) throw error;
+      return fetchQuizList(request.signal);
+    });
+    if (quizListRequest !== request) return;
     quizzesRequiringVerification = new Set(quizzes.filter(({ requiresEmailVerification }) => requiresEmailVerification === true)
       .map(({ id }) => String(id)));
     const options = quizzes.map(({ id, title }) => new Option(title, String(id)));
     quiz.replaceChildren(...(options.length ? options : [new Option('当前没有开放的测验', '')]));
     if (options.some((option) => option.value === selectedId)) quiz.value = selectedId;
     quiz.disabled = options.length === 0;
+    quizLoadStatus.textContent = options.length ? '测验已加载。' : '当前没有开放的测验。';
   } catch {
-    if (requestId !== quizListRequest) return;
+    if (quizListRequest !== request) return;
     quizzesRequiringVerification.clear();
     quiz.replaceChildren(new Option('暂时无法加载测验', ''));
+    quizLoadStatus.textContent = '暂时无法加载测验，请重试。';
+    quizRecovery.hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    if (quizListRequest === request) {
+      quizListRequest = null;
+      if (selectedId !== quiz.value || wasRequired !== verificationRequired()) clearVerification();
+      updateQuizControls();
+    }
   }
-  if (selectedId !== quiz.value || wasRequired !== verificationRequired()) clearVerification();
-  updateQuizControls();
+}
+
+function recoverQuizList() {
+  if (!quizListRequest && !quizRecovery.hidden && !lookupView.hidden) loadQuizzes();
 }
 
 function clearIdentity() {
@@ -272,6 +305,9 @@ document.querySelector('#reset').addEventListener('click', () => {
 });
 
 window.addEventListener('pagehide', () => {
+  const pendingQuizzes = quizListRequest;
+  quizListRequest = null;
+  pendingQuizzes?.abort();
   clearPendingLookup();
   clearIdentity();
   studentSummary.textContent = '';
@@ -281,6 +317,11 @@ window.addEventListener('pagehide', () => {
 });
 window.addEventListener('pageshow', (event) => {
   if (event.persisted) loadQuizzes();
+});
+document.querySelector('#retry-quiz-list').addEventListener('click', recoverQuizList);
+window.addEventListener('online', recoverQuizList);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') recoverQuizList();
 });
 
 form.addEventListener('submit', async (event) => {

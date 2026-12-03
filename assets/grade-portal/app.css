@@ -52,6 +52,9 @@ noscript .notice { margin-top: 1rem; }
 .primary:disabled { opacity: .65; cursor: default; }
 .secondary { width: 100%; border: 1px solid var(--line); background: #fff; color: var(--green-dark); }
 .secondary:hover { background: #eff6f1; }
+.quiz-recovery { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .85rem; }
+.quiz-recovery button { width: auto; min-height: 2.75rem; padding-inline: .8rem; }
+.quiz-recovery a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--green-dark); text-underline-offset: .2em; }
 .demo-button { margin-top: .55rem; min-height: 2.65rem; border: 0; padding: .3rem 0; background: none; color: var(--green-dark); text-decoration: underline; text-underline-offset: .2em; font-size: .94rem; }
 .scores { display: grid; gap: .7rem; list-style: none; padding: 0; margin: 1.5rem 0; }
 .score { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #eff6f1; }

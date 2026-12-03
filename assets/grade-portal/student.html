@@ -33,8 +33,13 @@
             <div class="field">
               <label for="quiz">测验</label>
               <select id="quiz" name="quizId" required disabled>
-                <option value="">正在加载测验…</option>
+                <option value="">测验尚未加载</option>
               </select>
+              <p class="visually-hidden" id="quiz-load-status" role="status" aria-live="polite"></p>
+              <div class="quiz-recovery" id="quiz-recovery" hidden>
+                <button class="secondary" id="retry-quiz-list" type="button">重试加载</button>
+                <a id="quiz-fallback" href="/" hidden>备用查分入口</a>
+              </div>
             </div>
             <div class="field">
               <label for="student-name">姓名</label>
