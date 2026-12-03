@@ -106,7 +106,7 @@ dialog .muted { margin-block: .4rem .8rem; }
 dialog .dialog-actions { margin-top: 1.25rem; }
 #import-details { margin-top: .9rem; }
 #import-summary { margin-bottom: .65rem; }
-footer { border-top: 1px solid var(--line); padding-block: 1.25rem; color: var(--muted); font-size: .9rem; }
+footer { border-top: 1px solid var(--line); padding-block: 1.25rem; color: var(--muted); font-size: .9rem; text-align: center; }
 footer a { color: inherit; }
 
 @media (max-width: 47rem) {
