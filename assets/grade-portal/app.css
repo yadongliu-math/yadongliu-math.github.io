@@ -40,6 +40,10 @@ input::placeholder { color: #62766a; opacity: 1; }
 input[aria-invalid="true"] { border-color: #a63b2e; }
 :where(input, select, button, a):focus-visible { outline: 2px solid #387c55; outline-offset: 2px; }
 .field-error, .notice { color: #873023; font-size: .9rem; line-height: 1.55; }
+.field-note { color: var(--muted); font-size: .9rem; line-height: 1.55; overflow-wrap: anywhere; }
+.code-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .55rem; }
+.verification-button { padding: .45rem .65rem; font-size: .88rem; white-space: nowrap; }
+.verification-button:disabled { opacity: .65; cursor: default; }
 .notice { border-radius: .45rem; padding: .65rem .75rem; background: #fdf2ed; }
 noscript .notice { margin-top: 1rem; }
 .primary, .secondary { min-height: 3rem; border-radius: .5rem; font-weight: 650; }

@@ -46,6 +46,16 @@
               <input id="student-id" name="studentId" placeholder="请输入完整学号" maxlength="40" spellcheck="false" autocapitalize="off" required>
               <p class="field-error" id="id-error" hidden>请输入学号。</p>
             </div>
+            <div class="field" id="email-verification" hidden>
+              <label for="email-code">邮箱验证码</label>
+              <p class="field-note" id="email-destination">验证码将发送至学号@njnu.edu.cn。</p>
+              <div class="code-entry">
+                <input id="email-code" name="code" type="text" placeholder="6 位数字" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-describedby="email-destination" disabled>
+                <button class="secondary verification-button" id="send-code" type="button" disabled>发送验证码</button>
+              </div>
+              <p class="field-error" id="code-error" hidden>请输入 6 位验证码。</p>
+              <p class="field-note" id="email-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+            </div>
             <p id="error" class="notice" role="alert" hidden></p>
             <button class="primary" id="submit" type="submit" disabled>查询成绩</button>
           </form>

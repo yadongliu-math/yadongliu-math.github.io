@@ -82,6 +82,7 @@
               <p id="grades-summary" class="muted"></p>
             </div>
             <div class="actions">
+              <button id="lookup-data" class="button button-outline" type="button" aria-controls="lookup-note grade-table" aria-expanded="false">查询数据</button>
               <button id="import-button" class="button button-outline" type="button">导入成绩</button>
               <button id="add-grade" class="button button-primary" type="button">添加成绩</button>
             </div>
@@ -97,7 +98,8 @@
               <select id="class-filter"><option value="">全部班级</option></select>
             </div>
           </div>
-          <div class="table-wrap" tabindex="0" role="region" aria-label="成绩表">
+          <p id="lookup-note" class="muted lookup-note" hidden>查询次数统计本测验成功查到成绩的次数。</p>
+          <div id="grade-table" class="table-wrap" tabindex="0" role="region" aria-label="成绩表">
             <table>
               <thead><tr id="grade-columns"></tr></thead>
               <tbody id="grade-rows"></tbody>
@@ -129,7 +131,7 @@
           <div><label for="student-id">学号</label><input id="student-id" name="studentId" type="text" maxlength="100" required></div>
           <div><label for="student-name">姓名</label><input id="student-name" name="name" type="text" maxlength="100" required></div>
           <div><label for="class-name">班级</label><input id="class-name" type="text" readonly aria-describedby="class-help"><p id="class-help" class="field-help">按学号第 5、6 位识别。</p></div>
-          <div><label for="score">总分</label><input id="score" name="score" type="number" min="0" step="any" required></div>
+          <div><label for="score">成绩</label><input id="score" name="score" type="number" min="0" step="any" required></div>
         </div>
         <p id="grade-status" class="status" role="status" aria-live="polite"></p>
         <div class="dialog-actions">
