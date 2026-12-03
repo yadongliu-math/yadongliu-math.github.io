@@ -47,10 +47,11 @@
   {
     "id": "2508.08090",
     "year": 2026,
-    "status": "accepted",
-    "title": "Weak solutions and incompressible limit of a quasi-incompressible Navier–Stokes/Cahn–Hilliard model for viscous two-phase flows",
+    "status": "published",
+    "title": "Weak Solutions and Incompressible Limit of a Quasi-Incompressible Navier–Stokes/Cahn–Hilliard Model for Viscous Two-Phase Flows",
     "authors": "Mingwen Fei, Xiang Fei, Daozhi Han, and Yadong Liu",
-    "venue": "SIAM Journal on Mathematical Analysis, to appear, 2026",
+    "venue": "SIAM Journal on Mathematical Analysis 58(6), 6632–6670 (2026)",
+    "doi": "10.1137/25M1817273",
     "topics": [
       "two-phase"
     ]
