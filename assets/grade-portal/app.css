@@ -22,7 +22,7 @@ main.frame { flex: 1; }
 .intro { isolation: isolate; position: relative; overflow: hidden; min-height: 31rem; padding: clamp(2rem, 5vw, 3.2rem); background: var(--njnu-green); color: #fff; }
 .intro-copy { position: relative; z-index: 1; }
 .intro-copy::before { content: ""; display: block; width: 2.6rem; height: .19rem; margin-bottom: 1rem; border-radius: 1rem; background: #dfc88a; }
-.campus-logo { position: absolute; inset: auto 1.25rem 1.25rem auto; width: min(76%, 19rem); height: auto; opacity: .24; pointer-events: none; }
+.campus-logo { position: absolute; inset: auto auto 1.25rem 50%; width: min(76%, 19rem); height: auto; opacity: .24; transform: translateX(-50%); pointer-events: none; }
 h1, h2, p { margin: 0; }
 h1 { font-size: clamp(1.75rem, 3.6vw, 2.8rem); line-height: 1.28; letter-spacing: -.025em; }
 .intro p { margin-top: .9rem; color: #f0f7f2; line-height: 1.7; }
@@ -69,6 +69,6 @@ noscript .notice { margin-top: 1rem; }
   .intro { min-height: 0; padding: 1.55rem 1.35rem 1.6rem; }
   .intro-copy::before { margin-bottom: .65rem; }
   .intro p { margin-top: .5rem; }
-  .campus-logo { width: 6rem; inset: auto .8rem .55rem auto; }
+  .campus-logo { width: 6rem; inset: 50% .8rem auto auto; transform: translateY(-50%); }
   .form-panel { padding: 1.6rem 1.35rem; }
 }
