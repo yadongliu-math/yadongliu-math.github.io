@@ -59,10 +59,17 @@
               <label for="quiz-expires">查询截止时间（北京时间）</label>
               <input id="quiz-expires" name="expiresAt" type="datetime-local" required>
             </div>
+            <div>
+              <label for="quiz-max">满分</label>
+              <input id="quiz-max" name="maxScore" type="number" step="any" min="0" value="100" required>
+            </div>
           </div>
           <div class="settings-actions">
             <label class="toggle" for="quiz-active"><input id="quiz-active" type="checkbox" name="active">开放查询</label>
-            <button id="quiz-save" class="button button-primary" type="submit">创建测验</button>
+            <div class="actions">
+              <button id="delete-quiz" class="button button-danger-outline" type="button" hidden>删除测验</button>
+              <button id="quiz-save" class="button button-primary" type="submit">创建测验</button>
+            </div>
           </div>
         </form>
       </section>
@@ -80,20 +87,6 @@
             </div>
           </div>
 
-          <section id="issued-codes" class="codes-panel" aria-labelledby="codes-heading" hidden>
-            <div class="section-heading">
-              <div>
-                <h3 id="codes-heading">本次生成的查询码</h3>
-                <p>请分别发送给对应学生。关闭后可为学生重新生成查询码。</p>
-              </div>
-              <div class="actions">
-                <button id="download-codes" class="button button-outline" type="button">下载查询码</button>
-                <button id="dismiss-codes" class="button button-quiet" type="button">关闭</button>
-              </div>
-            </div>
-            <ul id="code-list" class="code-list"></ul>
-          </section>
-
           <div class="filters">
             <div>
               <label for="grade-search">查找学生</label>
@@ -106,7 +99,7 @@
           </div>
           <div class="table-wrap" tabindex="0" role="region" aria-label="成绩表">
             <table>
-              <thead><tr><th scope="col">学号</th><th scope="col">姓名</th><th scope="col">班级</th><th scope="col" class="number">总分</th><th scope="col" class="edit-column">操作</th></tr></thead>
+              <thead><tr id="grade-columns"></tr></thead>
               <tbody id="grade-rows"></tbody>
             </table>
           </div>
@@ -115,10 +108,13 @@
         <section class="panel" aria-labelledby="analysis-heading">
           <div class="section-heading"><h2 id="analysis-heading">成绩分析</h2></div>
           <div id="stats" class="stats-grid"></div>
-          <h3 class="class-heading">分班统计</h3>
+          <h3 class="analysis-subtitle">分数段分布</h3>
+          <p id="band-basis" class="muted"></p>
+          <ul id="score-bands" class="score-bands" aria-label="各分数段人数"></ul>
+          <h3 class="analysis-subtitle">分班统计</h3>
           <div class="table-wrap" tabindex="0" role="region" aria-label="分班统计表">
             <table>
-              <thead><tr><th scope="col">班级</th><th scope="col" class="number">人数</th><th scope="col" class="number">总分</th><th scope="col" class="number">平均分</th><th scope="col" class="number">最高分</th><th scope="col" class="number">最低分</th></tr></thead>
+              <thead><tr id="class-columns"></tr></thead>
               <tbody id="class-rows"></tbody>
             </table>
           </div>
@@ -132,13 +128,9 @@
         <div class="settings-fields">
           <div><label for="student-id">学号</label><input id="student-id" name="studentId" type="text" maxlength="100" required></div>
           <div><label for="student-name">姓名</label><input id="student-name" name="name" type="text" maxlength="100" required></div>
-          <div><label for="class-name">班级</label><input id="class-name" name="className" type="text" maxlength="100"></div>
+          <div><label for="class-name">班级</label><input id="class-name" type="text" readonly aria-describedby="class-help"><p id="class-help" class="field-help">按学号第 5、6 位识别。</p></div>
           <div><label for="score">总分</label><input id="score" name="score" type="number" min="0" step="any" required></div>
         </div>
-        <label for="access-code">学生查询码</label>
-        <input id="access-code" name="accessCode" type="text" maxlength="100" autocomplete="off" aria-describedby="code-help">
-        <p id="code-help" class="muted"></p>
-        <label id="regenerate-label" class="toggle" for="regenerate-code" hidden><input id="regenerate-code" type="checkbox" name="regenerateCode">生成新查询码</label>
         <p id="grade-status" class="status" role="status" aria-live="polite"></p>
         <div class="dialog-actions">
           <button id="grade-cancel" class="button button-outline" type="button">取消</button>
@@ -150,16 +142,14 @@
     <dialog id="import-dialog" aria-labelledby="import-heading">
       <form id="import-form">
         <h2 id="import-heading">导入成绩</h2>
-        <p class="muted">支持 Excel（.xlsx）和 UTF-8 CSV。表头包含学号、姓名、总分，也可包含班级和查询码。</p>
+        <p class="muted">支持 Excel（.xlsx）和 UTF-8 CSV。请在表头标明学号、姓名和总分。小题得分列会一并导入，仅教师可查看。班级按学号第 5、6 位自动识别。</p>
         <label for="grade-file">成绩文件</label>
         <input id="grade-file" type="file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
         <div id="import-details" hidden>
           <p id="import-summary"></p>
-          <label for="import-class">为未填班级的记录统一指定班级（可选）</label>
-          <input id="import-class" name="defaultClass" type="text" maxlength="100">
           <div class="table-wrap" tabindex="0" role="region" aria-label="待导入成绩预览">
             <table>
-              <thead><tr><th scope="col">学号</th><th scope="col">姓名</th><th scope="col">班级</th><th scope="col" class="number">总分</th></tr></thead>
+              <thead><tr id="import-columns"></tr></thead>
               <tbody id="import-rows"></tbody>
             </table>
           </div>
@@ -168,6 +158,18 @@
         <div class="dialog-actions">
           <button id="import-cancel" class="button button-outline" type="button">取消</button>
           <button id="import-save" class="button button-primary" type="submit" disabled>确认导入</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-description">
+      <form id="delete-form">
+        <h2 id="delete-heading">删除测验</h2>
+        <p id="delete-description" class="muted"></p>
+        <p id="delete-status" class="status" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button id="delete-cancel" class="button button-outline" type="button" autofocus>取消</button>
+          <button id="delete-confirm" class="button button-danger" type="submit">确认删除</button>
         </div>
       </form>
     </dialog>

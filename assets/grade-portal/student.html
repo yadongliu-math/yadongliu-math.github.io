@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f5f7f3">
-  <meta name="description" content="选择测验，输入姓名、学号和个人查询码，查询个人成绩。">
+  <meta name="description" content="选择测验，输入姓名和学号，查询个人成绩。">
   <title>成绩查询 | 南京师范大学</title>
   <link rel="stylesheet" href="/assets/app.css">
   <script src="/assets/app.js" defer></script>
@@ -45,11 +45,6 @@
               <label for="student-id">学号</label>
               <input id="student-id" name="studentId" placeholder="请输入完整学号" maxlength="40" spellcheck="false" autocapitalize="off" required>
               <p class="field-error" id="id-error" hidden>请输入学号。</p>
-            </div>
-            <div class="field">
-              <label for="access-code">个人查询码</label>
-              <input id="access-code" name="accessCode" type="password" placeholder="请输入个人查询码" maxlength="128" spellcheck="false" autocapitalize="off" required>
-              <p class="field-error" id="code-error" hidden>请输入个人查询码。</p>
             </div>
             <p id="error" class="notice" role="alert" hidden></p>
             <button class="primary" id="submit" type="submit" disabled>查询成绩</button>
