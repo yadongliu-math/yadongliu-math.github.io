@@ -2,7 +2,6 @@ const form = document.querySelector('#lookup-form');
 const quiz = document.querySelector('#quiz');
 const quizRecovery = document.querySelector('#quiz-recovery');
 const quizLoadStatus = document.querySelector('#quiz-load-status');
-const quizFallback = document.querySelector('#quiz-fallback');
 const nameInput = document.querySelector('#student-name');
 const idInput = document.querySelector('#student-id');
 const emailVerification = document.querySelector('#email-verification');
@@ -32,11 +31,6 @@ let quizzesRequiringVerification = new Set();
 let emailRequest = null;
 let resendAt = 0;
 let resendTimer = null;
-
-if (quizListUrl.origin !== window.location.origin) {
-  quizFallback.href = new URL('/', quizListUrl).href;
-  quizFallback.hidden = false;
-}
 
 function setFieldInvalid({ input, errorMessage, descriptionId }, invalid) {
   errorMessage.hidden = !invalid;
