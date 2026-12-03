@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f5f7f3">
   <meta name="description" content="选择测验，输入姓名和学号，查询个人成绩。">
   <title>成绩查询 | 南京师范大学</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-f1abxJl/KHR0q/ygVaAzSQjtfG4CjJJBpLRCW2pdyrA='; script-src 'sha256-hgK6Hui3ozdVA5Z2bz5CAraRXeOSbuAfXuRNFYs6lKk='; img-src 'self'; connect-src https://grades-njnu.yadongliu25.workers.dev; form-action https://grades-njnu.yadongliu25.workers.dev; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-f1abxJl/KHR0q/ygVaAzSQjtfG4CjJJBpLRCW2pdyrA='; script-src 'sha256-nuM3tNpnZwuDy1wSxdZUZnWGnHGaVofr0Daks1evG4g='; img-src 'self'; connect-src https://grades-njnu.yadongliu25.workers.dev; form-action https://grades-njnu.yadongliu25.workers.dev; base-uri 'none'">
   <style>:root {
   color-scheme: light;
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
@@ -171,7 +171,7 @@ const sendCodeUrl = new URL('verification/send', form.action);
 const nameField = { input: nameInput, errorMessage: document.querySelector('#name-error') };
 const idField = { input: idInput, errorMessage: document.querySelector('#id-error') };
 const codeField = { input: codeInput, errorMessage: document.querySelector('#code-error'), descriptionId: emailDestination.id };
-const schoolStudentId = /^[0-9]{8,40}$/;
+const schoolStudentId = /^(?:[0-9]{5}|[0-9]{8,40})$/;
 const verificationErrors = new Set(['verification_required', 'invalid_email_code', 'email_throttled']);
 let activeRequest = null;
 let quizListRequest = 0;
@@ -259,7 +259,7 @@ function clearVerification() {
 function validateIdentity() {
   const identity = { quizId: quiz.value, name: nameInput.value.trim(), studentId: idInput.value.trim() };
   const invalidId = verificationRequired() && !schoolStudentId.test(identity.studentId);
-  idField.errorMessage.textContent = invalidId && identity.studentId ? '请输入完整的数字学号。' : '请输入学号。';
+  idField.errorMessage.textContent = invalidId && identity.studentId ? '请输入完整的数字学号或工号。' : '请输入学号。';
   setFieldInvalid(nameField, !identity.name);
   setFieldInvalid(idField, !identity.studentId || invalidId);
   if (!identity.name) nameInput.focus();

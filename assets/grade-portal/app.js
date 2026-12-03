@@ -21,7 +21,7 @@ const sendCodeUrl = new URL('verification/send', form.action);
 const nameField = { input: nameInput, errorMessage: document.querySelector('#name-error') };
 const idField = { input: idInput, errorMessage: document.querySelector('#id-error') };
 const codeField = { input: codeInput, errorMessage: document.querySelector('#code-error'), descriptionId: emailDestination.id };
-const schoolStudentId = /^[0-9]{8,40}$/;
+const schoolStudentId = /^(?:[0-9]{5}|[0-9]{8,40})$/;
 const verificationErrors = new Set(['verification_required', 'invalid_email_code', 'email_throttled']);
 let activeRequest = null;
 let quizListRequest = 0;
@@ -109,7 +109,7 @@ function clearVerification() {
 function validateIdentity() {
   const identity = { quizId: quiz.value, name: nameInput.value.trim(), studentId: idInput.value.trim() };
   const invalidId = verificationRequired() && !schoolStudentId.test(identity.studentId);
-  idField.errorMessage.textContent = invalidId && identity.studentId ? '请输入完整的数字学号。' : '请输入学号。';
+  idField.errorMessage.textContent = invalidId && identity.studentId ? '请输入完整的数字学号或工号。' : '请输入学号。';
   setFieldInvalid(nameField, !identity.name);
   setFieldInvalid(idField, !identity.studentId || invalidId);
   if (!identity.name) nameInput.focus();
