@@ -1,4 +1,4 @@
-import { readGradeFile } from '/assets/import-grades.js';
+import { classNameFromStudentId, readGradeFile } from '/assets/import-grades.js';
 
 const $ = (id) => document.getElementById(id);
 const apiRoot = '/api/teacher';
@@ -12,9 +12,10 @@ const numberFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }
 let quizzes = [];
 let selectedQuizId = '';
 let gradeRows = [];
+let gradeColumns = [];
 let statistics = null;
-let issuedCodes = [];
 let stagedRows = [];
+let deleteTarget = null;
 let gradeRequest = 0;
 let fileRequest = 0;
 let sessionVersion = 0;
@@ -36,8 +37,9 @@ function dateFieldValue(date) {
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
 
-function number(value) {
-  return typeof value === 'number' && Number.isFinite(value) ? numberFormat.format(value) : '—';
+function number(value, exact = false) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return exact ? String(value) : numberFormat.format(value);
 }
 
 function currentQuiz() {
@@ -58,10 +60,12 @@ function showLogin(message = '', tone = 'error') {
   gradeRequest++;
   quizzes = [];
   gradeRows = [];
+  gradeColumns = [];
   statistics = null;
   stagedRows = [];
+  deleteTarget = null;
   selectedQuizId = '';
-  clearCodes();
+  fileRequest++;
   $('grade-search').value = '';
   renderFilters();
   renderGrades();
@@ -72,9 +76,11 @@ function showLogin(message = '', tone = 'error') {
   $('logout').hidden = true;
   $('start-status').hidden = true;
   $('login-panel').hidden = false;
-  for (const id of ['grade-dialog', 'import-dialog']) if ($(id).open) $(id).close();
+  for (const id of ['grade-dialog', 'import-dialog', 'delete-dialog']) if ($(id).open) $(id).close();
   $('grade-form').reset();
   $('import-form').reset();
+  $('delete-description').textContent = '';
+  status('delete-status');
   renderImportPreview();
   $('login-form').reset();
   status('login-status', message, tone);
@@ -125,7 +131,9 @@ function renderQuizSettings(quiz) {
   $('quiz-title').value = quiz?.title ?? '';
   $('quiz-expires').value = dateFieldValue(quiz ? new Date(quiz.expiresAt) : new Date(Date.now() + 7 * 86400000));
   $('quiz-active').checked = quiz?.active ?? true;
+  $('quiz-max').value = quiz?.maxScore ?? 100;
   $('quiz-save').textContent = quiz ? '保存设置' : '创建测验';
+  $('delete-quiz').hidden = !quiz;
   let label = '';
   if (quiz) {
     const open = quiz.active && new Date(quiz.expiresAt) > new Date();
@@ -149,18 +157,16 @@ async function selectQuiz(quizId) {
   const quiz = currentQuiz();
   if (!quiz) selectedQuizId = '';
   gradeRows = [];
+  gradeColumns = [];
   statistics = null;
-  clearCodes();
   $('grade-search').value = '';
   $('class-filter').replaceChildren(new Option('全部班级', ''));
   $('quiz-content').hidden = !quiz;
   renderQuizOptions();
   renderQuizSettings(quiz);
-  if (quiz) {
-    renderGrades(true);
-    renderStatistics();
-    await refreshGrades();
-  }
+  renderGrades(Boolean(quiz));
+  renderStatistics();
+  if (quiz) await refreshGrades();
 }
 
 async function refreshGrades() {
@@ -171,6 +177,7 @@ async function refreshGrades() {
     const data = await api(`${quizPath(quizId)}/grades`);
     if (query !== gradeRequest) return;
     gradeRows = data.rows ?? [];
+    gradeColumns = questionColumns(gradeRows, data.questionColumns);
     statistics = data.statistics ?? null;
     renderFilters();
     renderGrades();
@@ -186,7 +193,7 @@ function renderFilters() {
   const select = $('class-filter');
   const previous = select.value;
   const classes = [...new Set(gradeRows.map(({ className }) => className || ''))]
-    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+    .sort((a, b) => a.localeCompare(b, 'zh-CN', { numeric: true }));
   select.replaceChildren(new Option('全部班级', ''), ...classes.map((name) => new Option(name || '未分班', `class:${name}`)));
   if ([...select.options].some(({ value }) => value === previous)) select.value = previous;
 }
@@ -199,10 +206,31 @@ function emptyRow(label, columns) {
   return row;
 }
 
-function recordRow(record, editable = false) {
+function questionColumns(rows, columns) {
+  return columns ?? [...new Set(rows.flatMap(({ questionScores }) => Object.keys(questionScores ?? {})))];
+}
+
+function heading(label, className) {
+  const cell = make('th', label, className);
+  cell.scope = 'col';
+  return cell;
+}
+
+function renderRecordColumns(id, columns, editable = false) {
+  const cells = [
+    ...['学号', '姓名', '班级'].map((label) => heading(label, 'identity-column')),
+    heading('总分', 'number'),
+    ...columns.map((label) => heading(label, 'number question-column')),
+  ];
+  if (editable) cells.push(heading('操作', 'edit-column'));
+  $(id).replaceChildren(...cells);
+}
+
+function recordRow(record, columns, editable = false) {
   const row = make('tr');
   row.append(make('td', record.studentId), make('td', record.name), make('td', record.className || '未分班'),
-    make('td', number(record.score), 'number'));
+    make('td', number(record.score, true), 'number'),
+    ...columns.map((column) => make('td', number(record.questionScores?.[column], true), 'number')));
   if (editable) {
     const cell = make('td', undefined, 'edit-column');
     const button = make('button', '修改', 'button button-quiet');
@@ -216,9 +244,11 @@ function recordRow(record, editable = false) {
 }
 
 function renderGrades(loading = false) {
+  renderRecordColumns('grade-columns', gradeColumns, true);
+  const columnCount = 5 + gradeColumns.length;
   if (loading) {
     $('grades-summary').textContent = '';
-    $('grade-rows').replaceChildren(emptyRow('正在读取成绩…', 5));
+    $('grade-rows').replaceChildren(emptyRow('正在读取成绩…', columnCount));
     return;
   }
   const search = $('grade-search').value.trim().normalize('NFC').toLocaleLowerCase('zh-CN');
@@ -229,8 +259,8 @@ function renderGrades(loading = false) {
     return sameClass && matchesSearch;
   });
   $('grades-summary').textContent = shown.length === gradeRows.length ? `共 ${gradeRows.length} 条成绩` : `显示 ${shown.length} 条，共 ${gradeRows.length} 条成绩`;
-  $('grade-rows').replaceChildren(...(shown.length ? shown.map((record) => recordRow(record, true)) :
-    [emptyRow(gradeRows.length ? '没有符合筛选条件的成绩。' : '暂无成绩，可以添加或导入。', 5)]));
+  $('grade-rows').replaceChildren(...(shown.length ? shown.map((record) => recordRow(record, gradeColumns, true)) :
+    [emptyRow(gradeRows.length ? '没有符合筛选条件的成绩。' : '暂无成绩，可以添加或导入。', columnCount)]));
 }
 
 function renderStatistics() {
@@ -243,86 +273,53 @@ function renderStatistics() {
     item.append(make('dt', label), make('dd', number(value)));
     return item;
   }));
-  const classes = statistics?.classes ?? [];
-  $('class-rows').replaceChildren(...(classes.length ? classes.map(({ className, count, sum, average, min, max }) => {
-    const row = make('tr');
-    row.append(make('td', className || '未分班'), ...[count, sum, average, max, min].map((value) => make('td', number(value), 'number')));
-    return row;
-  }) : [emptyRow('暂无分班统计。', 6)]));
-}
-
-function clearCodes() {
-  issuedCodes = [];
-  $('code-list').replaceChildren();
-  $('issued-codes').hidden = true;
-}
-
-function showCodes(codes = []) {
-  if (!codes.length) return;
-  const latest = new Map(issuedCodes.map((item) => [item.studentId, item]));
-  for (const item of codes) latest.set(item.studentId, item);
-  issuedCodes = [...latest.values()];
-  $('code-list').replaceChildren(...issuedCodes.map(({ studentId, accessCode }) => {
-    const item = make('li', `${studentId} · `);
-    item.append(make('code', accessCode));
+  const bands = statistics?.bands ?? [];
+  $('band-basis').textContent = bands.length ? `满分 ${number(currentQuiz()?.maxScore ?? 100, true)}` : '暂无分数段统计。';
+  $('score-bands').replaceChildren(...bands.map(({ label, count }) => {
+    const item = make('li');
+    const bar = make('meter');
+    bar.max = Math.max(1, statistics.count);
+    bar.value = count;
+    bar.setAttribute('aria-hidden', 'true');
+    item.append(make('span', label), bar, make('span', `${number(count)} 人`, 'band-count'));
     return item;
   }));
-  $('issued-codes').hidden = false;
-}
-
-function exportCodes() {
-  const safeCell = (value) => {
-    const text = String(value);
-    const safe = /^[\s=+@-]/u.test(text) ? `'${text}` : text;
-    return `"${safe.replaceAll('"', '""')}"`;
-  };
-  const values = [['学号', '查询码'], ...issuedCodes.map(({ studentId, accessCode }) => [studentId, accessCode])];
-  const csv = values.map((row) => row.map(safeCell).join(',')).join('\r\n');
-  const blob = new Blob(['\ufeff', csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = '查询码.csv';
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function saveGrades(rows) {
-  const result = await api(`${quizPath()}/grades`, { method: 'PUT', body: { rows } });
-  return result.generatedCodes ?? [];
+  $('class-columns').replaceChildren(heading('班级'), ...['人数', '总分', '平均分', '最高分', '最低分']
+    .map((label) => heading(label, 'number')), ...bands.map(({ label }) => heading(`${label} 人数`, 'number question-column')));
+  const classes = statistics?.classes ?? [];
+  $('class-rows').replaceChildren(...(classes.length ? classes.map(({ className, count, sum, average, min, max, bands: classBands }) => {
+    const row = make('tr');
+    row.append(make('td', className || '未分班'),
+      ...[count, sum, average, max, min].map((value) => make('td', number(value), 'number')),
+      ...bands.map(({ label }) => make('td', number(classBands?.find((band) => band.label === label)?.count), 'number')));
+    return row;
+  }) : [emptyRow('暂无分班统计。', 6 + bands.length)]));
 }
 
 function openGradeEditor(record) {
   $('grade-form').reset();
-  $('access-code').disabled = false;
   $('grade-dialog-title').textContent = record ? '修改成绩' : '添加成绩';
   $('student-id').value = record?.studentId ?? '';
   $('student-id').readOnly = Boolean(record);
   $('student-name').value = record?.name ?? '';
-  $('class-name').value = record?.className ?? '';
+  showGradeClass();
   $('score').value = record?.score ?? '';
-  $('regenerate-label').hidden = !record;
-  $('code-help').textContent = record ? '留空将保留原有查询码。' : '留空将自动生成查询码。';
   status('grade-status');
   $('grade-dialog').showModal();
 }
 
-function randomCode() {
-  const bytes = crypto.getRandomValues(new Uint8Array(16));
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-function importRowsWithClasses() {
-  const classes = new Map(gradeRows.map(({ studentId, className }) => [studentId, className]));
-  const fallback = $('import-class').value.trim();
-  return stagedRows.map((row) => ({ ...row, className: row.className || fallback || classes.get(row.studentId) || '' }));
+function showGradeClass() {
+  const studentId = $('student-id').value.trim();
+  $('class-name').value = studentId ? classNameFromStudentId(studentId) || '未分班' : '';
 }
 
 function renderImportPreview() {
   const count = stagedRows.length;
   $('import-details').hidden = count === 0;
   $('import-save').disabled = count === 0;
-  const preview = importRowsWithClasses().slice(0, 8).map((row) => recordRow(row));
+  const columns = questionColumns(stagedRows, stagedRows.questionColumns);
+  renderRecordColumns('import-columns', columns);
+  const preview = stagedRows.slice(0, 8).map((row) => recordRow(row, columns));
   $('import-rows').replaceChildren(...preview);
   $('import-summary').textContent = `共 ${count} 条，预览 ${preview.length} 条。已有学号的成绩将更新。`;
 }
@@ -371,37 +368,90 @@ $('quiz-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   const title = $('quiz-title').value.trim();
   const expiration = new Date(`${$('quiz-expires').value}+08:00`);
+  const maxScore = $('quiz-max').valueAsNumber;
   if (!title || Number.isNaN(expiration.getTime())) {
     status('dashboard-status', '请填写测验名称和有效的截止时间。', 'error');
     return;
   }
+  if (!Number.isFinite(maxScore) || maxScore <= 0) {
+    status('dashboard-status', '请填写大于 0 的满分。', 'error');
+    $('quiz-max').focus();
+    return;
+  }
   const quiz = currentQuiz();
+  const version = sessionVersion;
   setBusy($('quiz-save'), true);
   $('quiz-select').disabled = true;
   $('new-quiz').disabled = true;
+  $('delete-quiz').disabled = true;
   status('dashboard-status', '正在保存测验…');
   try {
     const result = await api(quiz ? quizPath() : '/quizzes', {
-      method: quiz ? 'PATCH' : 'POST', body: { title, expiresAt: expiration.toISOString(), active: $('quiz-active').checked },
+      method: quiz ? 'PATCH' : 'POST',
+      body: { title, expiresAt: expiration.toISOString(), active: $('quiz-active').checked, maxScore },
     });
-    await refreshQuizList(String(result.quiz?.id ?? result.id ?? quiz?.id ?? ''));
+    if (version !== sessionVersion) return;
     status('dashboard-status', '测验设置已保存。', 'success');
+    await refreshQuizList(String(result.quiz?.id ?? result.id ?? quiz?.id ?? ''));
   } catch (error) {
-    reportError('dashboard-status', error);
+    if (version === sessionVersion) reportError('dashboard-status', error);
   } finally {
     setBusy($('quiz-save'), false);
     $('quiz-select').disabled = false;
     $('new-quiz').disabled = false;
+    $('delete-quiz').disabled = false;
+  }
+});
+
+$('delete-quiz').addEventListener('click', () => {
+  deleteTarget = currentQuiz();
+  if (!deleteTarget) return;
+  $('delete-description').textContent = `删除「${deleteTarget.title}」后，学生将无法查询该测验，该测验的所有成绩也会一并删除。此操作无法撤销。`;
+  status('delete-status');
+  $('delete-dialog').showModal();
+});
+$('delete-cancel').addEventListener('click', () => $('delete-dialog').close());
+$('delete-dialog').addEventListener('cancel', (event) => {
+  if ($('delete-confirm').disabled) event.preventDefault();
+});
+$('delete-dialog').addEventListener('close', () => {
+  deleteTarget = null;
+  $('delete-description').textContent = '';
+  status('delete-status');
+});
+$('delete-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!deleteTarget || $('delete-confirm').disabled) return;
+  const id = String(deleteTarget.id);
+  const version = sessionVersion;
+  setBusy($('delete-confirm'), true);
+  $('delete-cancel').disabled = true;
+  status('delete-status', '正在删除测验…');
+  try {
+    await api(quizPath(id), { method: 'DELETE' });
+    if (version !== sessionVersion) return;
+    quizzes = quizzes.filter((quiz) => String(quiz.id) !== id);
+    $('delete-dialog').close();
+    status('dashboard-status', '测验及其成绩已删除。', 'success');
+    const next = String(quizzes[0]?.id ?? '');
+    const selection = selectQuiz(next);
+    $(next ? 'quiz-select' : 'quiz-title').focus();
+    await selection;
+  } catch (error) {
+    if (version === sessionVersion) reportError('delete-status', error);
+  } finally {
+    setBusy($('delete-confirm'), false);
+    $('delete-cancel').disabled = false;
   }
 });
 
 $('grade-search').addEventListener('input', () => renderGrades());
 $('class-filter').addEventListener('change', () => renderGrades());
 $('add-grade').addEventListener('click', () => openGradeEditor());
+$('student-id').addEventListener('input', showGradeClass);
 $('grade-cancel').addEventListener('click', () => { if (!$('grade-save').disabled) $('grade-dialog').close(); });
 $('grade-dialog').addEventListener('cancel', (event) => { if ($('grade-save').disabled) event.preventDefault(); });
 $('grade-dialog').addEventListener('close', () => { $('grade-form').reset(); });
-$('regenerate-code').addEventListener('change', () => { $('access-code').disabled = $('regenerate-code').checked; });
 
 $('grade-form').addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -412,22 +462,18 @@ $('grade-form').addEventListener('submit', async (event) => {
     status('grade-status', '请填写学号、姓名和数字总分。', 'error');
     return;
   }
-  const regenerate = $('regenerate-code').checked;
-  const accessCode = regenerate ? randomCode() : $('access-code').value.trim();
-  const row = { studentId, name, className: $('class-name').value.trim(), score };
-  if (accessCode) row.accessCode = accessCode;
+  const version = sessionVersion;
+  const row = { studentId, name, score };
   setBusy($('grade-save'), true);
   status('grade-status', '正在保存成绩…');
   try {
-    const codes = await saveGrades([row]);
+    await api(`${quizPath()}/grades`, { method: 'PUT', body: { rows: [row] } });
+    if (version !== sessionVersion) return;
     $('grade-dialog').close();
+    status('dashboard-status', '成绩已保存。', 'success');
     await refreshGrades();
-    if (!$('dashboard').hidden) {
-      showCodes(regenerate ? [...codes, { studentId, accessCode }] : codes);
-      status('dashboard-status', '成绩已保存。', 'success');
-    }
   } catch (error) {
-    reportError('grade-status', error);
+    if (version === sessionVersion) reportError('grade-status', error);
   } finally {
     setBusy($('grade-save'), false);
   }
@@ -452,7 +498,6 @@ $('import-dialog').addEventListener('cancel', (event) => {
 $('import-cancel').addEventListener('click', () => {
   if ($('import-form').getAttribute('aria-busy') !== 'true' || !stagedRows.length) $('import-dialog').close();
 });
-$('import-class').addEventListener('input', renderImportPreview);
 $('grade-file').addEventListener('change', async (event) => {
   const request = ++fileRequest;
   const file = event.target.files[0];
@@ -474,31 +519,25 @@ $('grade-file').addEventListener('change', async (event) => {
 $('import-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!stagedRows.length) return;
-  const rows = importRowsWithClasses();
+  const rows = stagedRows;
+  const version = sessionVersion;
   setBusy($('import-save'), true);
   $('grade-file').disabled = true;
-  $('import-class').disabled = true;
   status('import-status', '正在导入成绩…');
   try {
-    const codes = await saveGrades(rows);
+    await api(`${quizPath()}/grades`, { method: 'PUT', body: { rows, questionColumns: questionColumns(rows, rows.questionColumns) } });
+    if (version !== sessionVersion) return;
     $('import-dialog').close();
+    status('dashboard-status', `已导入 ${rows.length} 条成绩。`, 'success');
     await refreshGrades();
-    if (!$('dashboard').hidden) {
-      showCodes(codes);
-      status('dashboard-status', `已导入 ${rows.length} 条成绩。`, 'success');
-    }
   } catch (error) {
-    reportError('import-status', error);
+    if (version === sessionVersion) reportError('import-status', error);
   } finally {
     setBusy($('import-save'), false);
     $('grade-file').disabled = false;
-    $('import-class').disabled = false;
     renderImportPreview();
   }
 });
-
-$('download-codes').addEventListener('click', exportCodes);
-$('dismiss-codes').addEventListener('click', clearCodes);
 
 try {
   await api('/session');

@@ -2,7 +2,6 @@ const form = document.querySelector('#lookup-form');
 const quiz = document.querySelector('#quiz');
 const nameInput = document.querySelector('#student-name');
 const idInput = document.querySelector('#student-id');
-const codeInput = document.querySelector('#access-code');
 const submit = document.querySelector('#submit');
 const error = document.querySelector('#error');
 const status = document.querySelector('#status');
@@ -16,7 +15,6 @@ const quizListUrl = new URL('quizzes', form.action);
 const fields = [
   { input: nameInput, errorMessage: document.querySelector('#name-error') },
   { input: idInput, errorMessage: document.querySelector('#id-error') },
-  { input: codeInput, errorMessage: document.querySelector('#code-error') },
 ];
 let activeRequest = null;
 let quizListRequest = 0;
@@ -122,7 +120,6 @@ demo.addEventListener('click', () => {
   for (const field of fields) setFieldInvalid(field, false);
   nameInput.value = '演示同学';
   idInput.value = '00010001';
-  codeInput.value = 'QUIZ-DEMO-2026';
   submit.focus();
 });
 
@@ -154,7 +151,6 @@ form.addEventListener('submit', async (event) => {
   if (!quizId) return;
   const name = nameInput.value.trim();
   const studentId = idInput.value.trim();
-  const accessCode = codeInput.value.trim();
   const missing = fields.find(({ input }) => !input.value.trim());
   for (const field of fields) setFieldInvalid(field, !field.input.value.trim());
   if (missing) {
@@ -170,7 +166,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ quizId, name, studentId, accessCode }),
+      body: JSON.stringify({ quizId, name, studentId }),
       signal: request.signal,
       cache: 'no-store',
       credentials: 'omit',
@@ -182,13 +178,13 @@ form.addEventListener('submit', async (event) => {
       return;
     }
     if (response.status === 404) {
-      setError('未查询到匹配的成绩，请核对测验、姓名、学号和查询码。');
+      setError('未查询到匹配的成绩，请核对测验、姓名和学号。');
       await loadQuizzes();
       return;
     }
     if (!response.ok) throw new Error('Lookup failed');
     const record = await response.json();
-    if (activeRequest === request) showResult(record, quizId === '1' && accessCode === 'QUIZ-DEMO-2026');
+    if (activeRequest === request) showResult(record, record.quizzes.every(({ title }) => title.endsWith('（演示）')));
   } catch {
     if (activeRequest === request) setError('暂时无法查询，请稍后重试。');
   } finally {

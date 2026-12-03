@@ -1,14 +1,30 @@
 const FILE_LIMIT = 10 * 1024 * 1024;
 const XML_LIMIT = 16 * 1024 * 1024;
 const GRADE_LIMIT = 500;
+const QUESTION_LIMIT = 200;
+const QUESTION_LABEL_LIMIT = 100;
 const SPREADSHEET_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const HEADER_NAMES = {
   studentId: ['学号', '学生学号', '学生编号', '学生id', 'studentid', 'studentnumber', 'id'],
   name: ['姓名', '学生姓名', 'name', 'studentname'],
-  className: ['班级', '教学班', '教学班级', '班级名称', 'class', 'classname', 'section', 'group'],
-  score: ['总分', '最终分数', '测验成绩', '测验总分', '成绩', '分数', '得分', 'score', 'total', 'totalscore', 'finalscore', 'grade', 'mark', 'points'],
-  accessCode: ['查询码', '个人查询码', '查分码', 'accesscode', 'lookupcode', 'querycode', 'code'],
 };
+const TOTAL_HEADERS = ['总分', '最终分数', '测验总分', 'total', 'totalscore', 'finalscore', 'totalpoints', 'totalmark'];
+const SCORE_HEADERS = ['测验成绩', '成绩', '分数', '得分', 'score', 'grade', 'mark', 'points'];
+const METADATA_HEADERS = new Set([
+  ...Object.values(HEADER_NAMES).flat(), ...TOTAL_HEADERS, ...SCORE_HEADERS,
+  '查询码', '个人查询码', '查分码', 'accesscode', 'lookupcode', 'querycode', 'code',
+  '班级', '教学班', '教学班级', '班级名称', '班级代码', 'class', 'classname', 'classcode', 'section', 'group',
+  '学院', '学院代码', '系', '专业', '专业代码', '年级', '入学年', '入学年份', '入学年度',
+  'college', 'collegecode', 'department', 'departmentcode', 'major', 'majorcode', 'year', 'entryyear', 'enrollmentyear',
+  '序号', '编号', '排名', '名次', '班级排名', '总排名', '满分', '百分比', '百分制', '成绩等级',
+  'serial', 'serialnumber', 'index', 'row', 'number', 'no', 'rank', 'classrank', 'fullscore', 'maxscore', 'percent', 'percentage',
+  '备注', '日期', '时间', '电话', '手机号', '邮箱', '电子邮箱', '证件号', '身份证号',
+  'note', 'notes', 'remark', 'remarks', 'date', 'time', 'phone', 'email',
+]);
+const QUIZ_HEADER = /^quiz(?:[ivxlcdm]+|\d+)$/;
+const QUESTION_HEADER = /^(?:第?\d+(?:[.、]\d+)*(?:小?题(?:得分|分数)?|问)?|(?:q(?:uestion)?|problem|item)\d+(?:\.\d+)*(?:score|points)?|附加题(?:得分)?|附加分)$/;
+const NUMBER = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+const CONTROL_CHARACTER = /[\u0000-\u001f\u007f]/;
 
 function formatError(message) {
   throw new Error(message);
@@ -182,7 +198,7 @@ function worksheetRows(worksheet, strings, formats) {
         cells[column] = raw;
       } else if (type === 'n') {
         const style = Number(cell.getAttribute('s') || 0);
-        cells[column] = { raw, number: true, format: formats.length ? formats[style] : 'General' };
+        cells[column] = { raw, number: true, format: formats.length ? formats[style] : 'General', invalid: !raw && !!child(cell, 'f') };
       } else {
         cells[column] = { raw, invalid: !!raw };
       }
@@ -201,14 +217,14 @@ function headerKey(cell) {
 }
 
 function headerIn(rows, sheetName = '') {
+  const sheetLabel = headerKey(sheetName);
   for (let index = 0; index < Math.min(rows.length, 30); index += 1) {
     const labels = rows[index].cells.map(headerKey);
     const columns = Object.fromEntries(Object.entries(HEADER_NAMES).map(([key, aliases]) => [key, labels.findIndex((label) => aliases.includes(label))]));
-    if (columns.score < 0) {
-      const sheetLabel = headerKey(sheetName);
-      if (sheetLabel) columns.score = labels.findIndex((label) => label === sheetLabel);
-      if (columns.score < 0) columns.score = labels.findIndex((label) => /^quiz(?:[ivxlcdm]+|\d+)$/.test(label || ''));
-    }
+    columns.score = labels.findIndex((label) => TOTAL_HEADERS.includes(label));
+    if (columns.score < 0 && sheetLabel) columns.score = labels.findIndex((label) => label === sheetLabel && !METADATA_HEADERS.has(label));
+    if (columns.score < 0) columns.score = labels.findIndex((label) => QUIZ_HEADER.test(label || ''));
+    if (columns.score < 0) columns.score = labels.findIndex((label) => SCORE_HEADERS.includes(label));
     if (columns.studentId >= 0 && columns.name >= 0 && columns.score >= 0) return { index, columns };
   }
   return null;
@@ -226,33 +242,70 @@ function studentIdFrom(cell, rowNumber) {
   return /^0+$/.test(format) ? String(number).padStart(format.length, '0') : String(number);
 }
 
+export function classNameFromStudentId(studentId) {
+  return /^\d{8,40}$/.test(studentId) ? `${Number(studentId.slice(4, 6))}班` : '';
+}
+
+function scoreFrom(cell, rowNumber, label, optional = false) {
+  const value = cellValue(cell).trim();
+  if (optional && !value && !cell?.invalid) return null;
+  const score = Number(value);
+  if (cell?.invalid || !NUMBER.test(value) || !Number.isFinite(score) || score < 0 || score > Number.MAX_SAFE_INTEGER) {
+    formatError(`第 ${rowNumber} 行${label}必须是有效的非负数字。若该单元格使用公式，请先在 Excel 中计算并保存。`);
+  }
+  return score;
+}
+
+function questionColumnsFrom(header, studentRows, scoreColumn) {
+  const names = new Set();
+  const columns = [];
+  for (const [column, cell] of header.entries()) {
+    const label = cellValue(cell).trim().normalize('NFC');
+    const key = headerKey(label);
+    if (!key || column === scoreColumn || METADATA_HEADERS.has(key) || QUIZ_HEADER.test(key)) continue;
+    if (!QUESTION_HEADER.test(key)) {
+      const values = studentRows.map(({ cells }) => cellValue(cells[column]).trim()).filter(Boolean);
+      if (!values.length || !values.every((value) => NUMBER.test(value))) continue;
+    }
+    if (label.length > QUESTION_LABEL_LIMIT || CONTROL_CHARACTER.test(label)) {
+      formatError(`小题列名格式无效。列名最多 ${QUESTION_LABEL_LIMIT} 个字符，并须写在一行内。`);
+    }
+    if (names.has(label)) formatError(`小题列名「${label}」重复。请为每道小题使用不同的标题。`);
+    names.add(label);
+    columns.push({ column, label });
+    if (columns.length > QUESTION_LIMIT) formatError(`每份成绩表最多包含 ${QUESTION_LIMIT} 道小题。`);
+  }
+  return columns;
+}
+
 function extractGrades(rows, { index, columns }) {
   const matchedIds = new Set();
-  const grades = [];
+  const studentRows = [];
   for (const { number, cells } of rows.slice(index + 1)) {
     const studentId = studentIdFrom(cells[columns.studentId], number).normalize('NFC');
     if (!studentId) continue;
     const name = cellValue(cells[columns.name]).trim().normalize('NFC');
-    const className = cellValue(cells[columns.className]).trim().normalize('NFC');
-    const accessCode = cellValue(cells[columns.accessCode]).trim();
-    const scoreCell = cells[columns.score];
-    const scoreText = cellValue(scoreCell).trim();
-    const score = Number(scoreText);
     if (studentId.length > 40) formatError(`第 ${number} 行学号超过 40 个字符。`);
-    if (!name || name.length > 80 || cells[columns.name]?.invalid) formatError(`第 ${number} 行姓名为空或无效。姓名最多 80 个字符。`);
-    if (className.length > 80 || cells[columns.className]?.invalid) formatError(`第 ${number} 行班级格式无效。班级最多 80 个字符。`);
-    if (accessCode.length > 128 || /[\u0000-\u001f\u007f]/.test(accessCode) || cells[columns.accessCode]?.invalid) {
-      formatError(`第 ${number} 行查询码格式无效。查询码最多 128 个字符。`);
+    if (CONTROL_CHARACTER.test(studentId)) formatError(`第 ${number} 行学号包含无效字符。`);
+    if (!name || name.length > 80 || CONTROL_CHARACTER.test(name) || cells[columns.name]?.invalid) {
+      formatError(`第 ${number} 行姓名为空或无效。姓名最多 80 个字符。`);
     }
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(scoreText) || !Number.isFinite(score) || score < 0 || scoreCell?.invalid) {
-      formatError(`第 ${number} 行总分必须是非负数字。若该单元格使用公式，请先在 Excel 中计算并保存。`);
-    }
+    const score = scoreFrom(cells[columns.score], number, '总分');
     if (matchedIds.has(studentId)) formatError(`第 ${number} 行学号重复。请检查成绩表。`);
     matchedIds.add(studentId);
-    grades.push({ studentId, name, className, score, ...(accessCode ? { accessCode } : {}) });
-    if (grades.length > GRADE_LIMIT) formatError(`每次最多导入 ${GRADE_LIMIT} 条成绩，请分批上传。`);
+    const className = classNameFromStudentId(studentId);
+    studentRows.push({ number, cells, studentId, name, className, score });
+    if (studentRows.length > GRADE_LIMIT) formatError(`每次最多导入 ${GRADE_LIMIT} 条成绩，请分批上传。`);
   }
-  if (!grades.length) formatError('找到了表头，但没有可导入的学生成绩。');
+  if (!studentRows.length) formatError('找到了表头，但没有可导入的学生成绩。');
+  const questionColumns = questionColumnsFrom(rows[index].cells, studentRows, columns.score);
+  const grades = studentRows.map(({ number, cells, ...grade }) => {
+    const questionScores = Object.fromEntries(questionColumns.map(({ column, label }) => [
+      label, scoreFrom(cells[column], number, `的「${label}」得分`, true),
+    ]));
+    return { ...grade, questionScores };
+  });
+  grades.questionColumns = questionColumns.map(({ label }) => label);
   return grades;
 }
 
@@ -357,7 +410,7 @@ function readCsv(bytes) {
     if (header) return extractGrades(readCsvRows(source, delimiter), header);
   }
   if (firstError) throw firstError;
-  formatError('CSV 表头需要包含「学号」「姓名」「总分」三列。班级和查询码可以留空。');
+  formatError('CSV 表头需要包含「学号」「姓名」「总分」三列。总分也可以使用「Quiz I」。');
 }
 
 export async function readGradeFile(file) {
