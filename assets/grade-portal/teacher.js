@@ -14,6 +14,7 @@ let selectedQuizId = '';
 let gradeRows = [];
 let gradeColumns = [];
 let statistics = null;
+let lookupsVisible = false;
 let stagedRows = [];
 let deleteTarget = null;
 let gradeRequest = 0;
@@ -62,6 +63,7 @@ function showLogin(message = '', tone = 'error') {
   gradeRows = [];
   gradeColumns = [];
   statistics = null;
+  lookupsVisible = false;
   stagedRows = [];
   deleteTarget = null;
   selectedQuizId = '';
@@ -219,10 +221,13 @@ function heading(label, className) {
 function renderRecordColumns(id, columns, editable = false) {
   const cells = [
     ...['学号', '姓名', '班级'].map((label) => heading(label, 'identity-column')),
-    heading('总分', 'number'),
+    heading('成绩', 'number'),
     ...columns.map((label) => heading(label, 'number question-column')),
   ];
-  if (editable) cells.push(heading('操作', 'edit-column'));
+  if (editable) {
+    if (lookupsVisible) cells.push(heading('查询次数', 'number lookup-column'));
+    cells.push(heading('操作', 'edit-column'));
+  }
   $(id).replaceChildren(...cells);
 }
 
@@ -232,20 +237,28 @@ function recordRow(record, columns, editable = false) {
     make('td', number(record.score, true), 'number'),
     ...columns.map((column) => make('td', number(record.questionScores?.[column], true), 'number')));
   if (editable) {
+    if (lookupsVisible) row.append(make('td', number(record.lookupCount ?? 0), 'number'));
     const cell = make('td', undefined, 'edit-column');
-    const button = make('button', '修改', 'button button-quiet');
-    button.type = 'button';
-    button.setAttribute('aria-label', `修改 ${record.name} 的成绩`);
-    button.addEventListener('click', () => openGradeEditor(record));
-    cell.append(button);
+    const edit = make('button', '修改', 'button button-quiet');
+    edit.type = 'button';
+    edit.setAttribute('aria-label', `修改 ${record.name} 的成绩`);
+    edit.addEventListener('click', () => openGradeEditor(record));
+    const remove = make('button', '删除', 'button button-quiet button-quiet-danger');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', `删除 ${record.name} 的成绩`);
+    remove.addEventListener('click', () => openDeleteDialog(record));
+    cell.append(edit, remove);
     row.append(cell);
   }
   return row;
 }
 
 function renderGrades(loading = false) {
+  $('lookup-note').hidden = !lookupsVisible;
+  $('lookup-data').setAttribute('aria-expanded', String(lookupsVisible));
+  $('lookup-data').textContent = lookupsVisible ? '隐藏查询数据' : '查询数据';
   renderRecordColumns('grade-columns', gradeColumns, true);
-  const columnCount = 5 + gradeColumns.length;
+  const columnCount = 5 + gradeColumns.length + Number(lookupsVisible);
   if (loading) {
     $('grades-summary').textContent = '';
     $('grade-rows').replaceChildren(emptyRow('正在读取成绩…', columnCount));
@@ -265,7 +278,7 @@ function renderGrades(loading = false) {
 
 function renderStatistics() {
   const metrics = [
-    ['人数', statistics?.count ?? 0], ['总分', statistics?.sum], ['平均分', statistics?.average],
+    ['人数', statistics?.count ?? 0], ['平均分', statistics?.average],
     ['最高分', statistics?.max], ['最低分', statistics?.min],
   ];
   $('stats').replaceChildren(...metrics.map(([label, value]) => {
@@ -284,16 +297,16 @@ function renderStatistics() {
     item.append(make('span', label), bar, make('span', `${number(count)} 人`, 'band-count'));
     return item;
   }));
-  $('class-columns').replaceChildren(heading('班级'), ...['人数', '总分', '平均分', '最高分', '最低分']
+  $('class-columns').replaceChildren(heading('班级'), ...['人数', '平均分', '最高分', '最低分']
     .map((label) => heading(label, 'number')), ...bands.map(({ label }) => heading(`${label} 人数`, 'number question-column')));
   const classes = statistics?.classes ?? [];
-  $('class-rows').replaceChildren(...(classes.length ? classes.map(({ className, count, sum, average, min, max, bands: classBands }) => {
+  $('class-rows').replaceChildren(...(classes.length ? classes.map(({ className, count, average, min, max, bands: classBands }) => {
     const row = make('tr');
     row.append(make('td', className || '未分班'),
-      ...[count, sum, average, max, min].map((value) => make('td', number(value), 'number')),
+      ...[count, average, max, min].map((value) => make('td', number(value), 'number')),
       ...bands.map(({ label }) => make('td', number(classBands?.find((band) => band.label === label)?.count), 'number')));
     return row;
-  }) : [emptyRow('暂无分班统计。', 6 + bands.length)]));
+  }) : [emptyRow('暂无分班统计。', 5 + bands.length)]));
 }
 
 function openGradeEditor(record) {
@@ -403,13 +416,19 @@ $('quiz-form').addEventListener('submit', async (event) => {
   }
 });
 
-$('delete-quiz').addEventListener('click', () => {
-  deleteTarget = currentQuiz();
-  if (!deleteTarget) return;
-  $('delete-description').textContent = `删除「${deleteTarget.title}」后，学生将无法查询该测验，该测验的所有成绩也会一并删除。此操作无法撤销。`;
+function openDeleteDialog(grade) {
+  const quiz = currentQuiz();
+  if (!quiz) return;
+  deleteTarget = { quiz, grade };
+  $('delete-heading').textContent = grade ? '删除成绩' : '删除测验';
+  $('delete-description').textContent = grade
+    ? `确认删除「${quiz.title}」中 ${grade.name}（学号 ${grade.studentId}）的这条成绩？删除后无法查询这条成绩。`
+    : `删除「${quiz.title}」后，学生将无法查询该测验，该测验的所有成绩也会一并删除。此操作无法撤销。`;
   status('delete-status');
   $('delete-dialog').showModal();
-});
+}
+
+$('delete-quiz').addEventListener('click', () => openDeleteDialog());
 $('delete-cancel').addEventListener('click', () => $('delete-dialog').close());
 $('delete-dialog').addEventListener('cancel', (event) => {
   if ($('delete-confirm').disabled) event.preventDefault();
@@ -422,16 +441,26 @@ $('delete-dialog').addEventListener('close', () => {
 $('delete-form').addEventListener('submit', async (event) => {
   event.preventDefault();
   if (!deleteTarget || $('delete-confirm').disabled) return;
-  const id = String(deleteTarget.id);
+  const { quiz, grade } = deleteTarget;
+  const id = String(quiz.id);
+  const path = grade ? `${quizPath(id)}/grades/${encodeURIComponent(grade.studentId)}` : quizPath(id);
   const version = sessionVersion;
   setBusy($('delete-confirm'), true);
   $('delete-cancel').disabled = true;
-  status('delete-status', '正在删除测验…');
+  status('delete-status', grade ? '正在删除成绩…' : '正在删除测验…');
   try {
-    await api(quizPath(id), { method: 'DELETE' });
+    await api(path, { method: 'DELETE' });
     if (version !== sessionVersion) return;
-    quizzes = quizzes.filter((quiz) => String(quiz.id) !== id);
     $('delete-dialog').close();
+    if (grade) {
+      status('dashboard-status', '成绩已删除。', 'success');
+      if (selectedQuizId === id) {
+        await refreshGrades();
+        $('grade-search').focus();
+      }
+      return;
+    }
+    quizzes = quizzes.filter((quiz) => String(quiz.id) !== id);
     status('dashboard-status', '测验及其成绩已删除。', 'success');
     const next = String(quizzes[0]?.id ?? '');
     const selection = selectQuiz(next);
@@ -445,6 +474,11 @@ $('delete-form').addEventListener('submit', async (event) => {
   }
 });
 
+$('lookup-data').addEventListener('click', async () => {
+  lookupsVisible = !lookupsVisible;
+  renderGrades();
+  if (lookupsVisible) await refreshGrades();
+});
 $('grade-search').addEventListener('input', () => renderGrades());
 $('class-filter').addEventListener('change', () => renderGrades());
 $('add-grade').addEventListener('click', () => openGradeEditor());
@@ -459,7 +493,7 @@ $('grade-form').addEventListener('submit', async (event) => {
   const name = $('student-name').value.trim();
   const score = $('score').valueAsNumber;
   if (!studentId || !name || !Number.isFinite(score)) {
-    status('grade-status', '请填写学号、姓名和数字总分。', 'error');
+    status('grade-status', '请填写学号、姓名和数字成绩。', 'error');
     return;
   }
   const version = sessionVersion;

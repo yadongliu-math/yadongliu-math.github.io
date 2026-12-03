@@ -70,6 +70,7 @@ input[readonly] { background: var(--pale); }
 .button-danger:not(:disabled):hover { background: #741d20; }
 .button-quiet { color: var(--green); background: transparent; min-height: 2.4rem; padding: .22rem .48rem; }
 .button-quiet:hover { text-decoration: underline; }
+.button-quiet-danger { color: var(--error); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 #quiz-content .panel { margin-top: 1.1rem; }
 .filters { display: grid; grid-template-columns: minmax(0, 21rem) minmax(8rem, 13rem); gap: .7rem; margin-bottom: .85rem; }
@@ -83,9 +84,11 @@ td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
 .identity-column { min-width: 4rem; }
 .identity-column:first-child { min-width: 7.4rem; }
 .question-column { min-width: 4.5rem; }
-.edit-column { width: 4.4rem; text-align: center; }
+.edit-column { width: 7.2rem; text-align: center; white-space: nowrap; }
+.lookup-note { margin-bottom: .65rem; }
+.lookup-column { min-width: 6rem; }
 .empty-cell { color: var(--muted); padding: 1.2rem .7rem; text-align: center; }
-.stats-grid { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .65rem; }
+.stats-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .65rem; }
 .metric { padding: .85rem; background: var(--pale); border-top: 2px solid #a7bfac; border-radius: .45rem; }
 .metric dt { color: var(--muted); font-size: .87rem; }
 .metric dd { margin: .1rem 0 0; color: var(--green-dark); font-size: clamp(1.24rem, 1rem + 1vw, 1.75rem); font-weight: 720; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
