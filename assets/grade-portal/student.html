@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f5f7f3">
+  <meta name="description" content="选择测验，输入姓名、学号和个人查询码，查询个人成绩。">
+  <title>成绩查询 | 南京师范大学</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-content">
+      <div class="brand">成绩查询</div>
+      <a class="teacher-link" href="/teacher">教师端</a>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="lookup-card">
+      <section class="intro" aria-labelledby="page-title">
+        <img class="campus-logo" src="https://yadongliu-math.github.io/assets/njnu-grades-seal.png" alt="">
+        <div class="intro-copy">
+          <h1 id="page-title">测验成绩查询</h1>
+          <p>选择测验，查询个人成绩。</p>
+        </div>
+      </section>
+      <section class="form-panel" aria-label="成绩查询">
+        <div id="lookup-view">
+          <h2>学生信息</h2>
+          <form id="lookup-form" method="post" action="/api/lookup" autocomplete="off" novalidate>
+            <div class="field">
+              <label for="quiz">测验</label>
+              <select id="quiz" name="quizId" required disabled>
+                <option value="">正在加载测验…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="student-name">姓名</label>
+              <input id="student-name" name="name" placeholder="请输入姓名" maxlength="80" required>
+              <p class="field-error" id="name-error" hidden>请输入姓名。</p>
+            </div>
+            <div class="field">
+              <label for="student-id">学号</label>
+              <input id="student-id" name="studentId" placeholder="请输入完整学号" maxlength="40" spellcheck="false" autocapitalize="off" required>
+              <p class="field-error" id="id-error" hidden>请输入学号。</p>
+            </div>
+            <div class="field">
+              <label for="access-code">个人查询码</label>
+              <input id="access-code" name="accessCode" type="password" placeholder="请输入个人查询码" maxlength="128" spellcheck="false" autocapitalize="off" required>
+              <p class="field-error" id="code-error" hidden>请输入个人查询码。</p>
+            </div>
+            <p id="error" class="notice" role="alert" hidden></p>
+            <button class="primary" id="submit" type="submit" disabled>查询成绩</button>
+          </form>
+          <button class="demo-button" id="fill-demo" type="button" hidden>填入虚构演示信息</button>
+          <noscript><p class="notice">请启用 JavaScript 后使用查询功能。</p></noscript>
+        </div>
+        <div id="result-view" hidden>
+          <h2 id="result-title" tabindex="-1">测验成绩</h2>
+          <p class="section-note" id="student-summary"></p>
+          <ul class="scores" id="scores" aria-label="测验成绩列表"></ul>
+          <button class="secondary" id="reset" type="button">重新查询</button>
+        </div>
+        <p class="visually-hidden" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer frame">
+    <a href="https://yadongliu-math.github.io/">© 2026 Yadong Liu · Nanjing Normal University</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#f5f7f3">
+  <meta name="description" content="选择测验，输入姓名、学号和个人查询码，查询个人成绩。">
+  <title>成绩查询 | 南京师范大学</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-iGhMLsW+IblZ5PVKgj1izsFW32vwt/t0HUY9EoEYPAY='; script-src 'sha256-AV+mcGZLlrRleq2LfpH4fUcxYK6KK+DlPgz0eOTpn1k='; img-src 'self'; connect-src https://quiz-i-score-demo.yadongliu25.workers.dev; form-action https://quiz-i-score-demo.yadongliu25.workers.dev; base-uri 'none'">
+  <style>:root {
+  color-scheme: light;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  color: #173226;
+  background: #f4f8f5;
+  --njnu-green: #1e6843;
+  --green-dark: #174f34;
+  --muted: #506457;
+  --line: #c8d9cf;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-width: 17rem; min-height: 100vh; display: flex; flex-direction: column; }
+[hidden] { display: none !important; }
+.frame { width: min(100% - 3rem, 61rem); margin-inline: auto; }
+.site-header { background: white; border-bottom: 1px solid var(--line); }
+.header-content { min-height: 4.45rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { color: var(--green-dark); font-size: 1.125rem; font-weight: 730; letter-spacing: .055em; }
+.teacher-link { display: inline-flex; align-items: center; min-height: 2.6rem; padding: .35rem .85rem; color: var(--green-dark); text-decoration: none; border: 1px solid var(--line); border-radius: .45rem; font-size: .94rem; font-weight: 620; }
+.teacher-link:hover { background: #eff6f1; }
+main.frame { flex: 1; }
+.lookup-card { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 58%); margin-block: clamp(2.5rem, 6.8vw, 5.4rem) 2.8rem; border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; background: #fff; box-shadow: 0 18px 50px -33px #193d2a81; }
+.intro { isolation: isolate; position: relative; overflow: hidden; min-height: 31rem; padding: clamp(2rem, 5vw, 3.2rem); background: linear-gradient(145deg, #174f34, #1e6843 64%, #1a5b3a); color: #fff; }
+.intro-copy { position: relative; z-index: 1; }
+.intro-copy::before { content: ""; display: block; width: 2.6rem; height: .19rem; margin-bottom: 1rem; border-radius: 1rem; background: #dfc88a; }
+.campus-logo { position: absolute; inset: auto -1.35rem -2.15rem auto; width: 88%; height: auto; opacity: .19; filter: grayscale(1) brightness(0) invert(1); pointer-events: none; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.75rem, 3.6vw, 2.8rem); line-height: 1.28; letter-spacing: -.025em; }
+.intro p { margin-top: .9rem; color: #f0f7f2; line-height: 1.7; }
+.form-panel { min-width: 0; padding: clamp(1.65rem, 5vw, 3.2rem); }
+h2 { font-size: 1.55rem; line-height: 1.35; }
+.section-note { margin-top: .6rem; color: var(--muted); line-height: 1.6; }
+form { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.field { display: grid; gap: .45rem; }
+label { font-size: .95rem; font-weight: 650; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+input, select { width: 100%; min-width: 0; min-height: 3rem; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: #f7faf8; color: #173226; }
+select { appearance: none; padding-right: 2.3rem; background-image: linear-gradient(45deg, transparent 50%, var(--green-dark) 50%), linear-gradient(135deg, var(--green-dark) 50%, transparent 50%); background-position: calc(100% - 1.05rem) center, calc(100% - .75rem) center; background-size: .33rem .33rem; background-repeat: no-repeat; }
+input::placeholder { color: #62766a; opacity: 1; }
+input[aria-invalid="true"] { border-color: #a63b2e; }
+:where(input, select, button, a):focus-visible { outline: 2px solid #387c55; outline-offset: 2px; }
+.field-error, .notice { color: #873023; font-size: .9rem; line-height: 1.55; }
+.notice { border-radius: .45rem; padding: .65rem .75rem; background: #fdf2ed; }
+noscript .notice { margin-top: 1rem; }
+.primary, .secondary { min-height: 3rem; border-radius: .5rem; font-weight: 650; }
+.primary { margin-top: .15rem; border: 1px solid var(--njnu-green); background: var(--njnu-green); color: #fff; }
+.primary:hover { background: var(--green-dark); }
+.primary:disabled { opacity: .65; cursor: default; }
+.secondary { width: 100%; border: 1px solid var(--line); background: #fff; color: var(--green-dark); }
+.secondary:hover { background: #eff6f1; }
+.demo-button { margin-top: .55rem; min-height: 2.65rem; border: 0; padding: .3rem 0; background: none; color: var(--green-dark); text-decoration: underline; text-underline-offset: .2em; font-size: .94rem; }
+.scores { display: grid; gap: .7rem; list-style: none; padding: 0; margin: 1.5rem 0; }
+.score { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #eff6f1; }
+.score-name { min-width: 0; font-weight: 620; overflow-wrap: anywhere; }
+.score-value { color: var(--green-dark); font-size: 1.4rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.site-footer { padding-block: 1.05rem 1.7rem; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: .88rem; line-height: 1.6; }
+.site-footer a { color: inherit; text-decoration: none; }
+.site-footer a:hover { color: var(--green-dark); text-decoration: underline; text-underline-offset: .18em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 47rem) {
+  .frame { width: min(100% - 2rem, 34rem); }
+  .header-content { min-height: 3.7rem; }
+  .lookup-card { grid-template-columns: 1fr; margin-block: 1.6rem 2rem; border-radius: .8rem; }
+  .intro { min-height: 0; padding: 1.55rem 1.35rem 1.6rem; }
+  .intro-copy::before { margin-bottom: .65rem; }
+  .intro p { margin-top: .5rem; }
+  .campus-logo { width: 11.6rem; inset: auto -1.5rem -3.5rem auto; }
+  .form-panel { padding: 1.6rem 1.35rem; }
+}
+</style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame header-content">
+      <div class="brand">成绩查询</div>
+      <a class="teacher-link" href="https://quiz-i-score-demo.yadongliu25.workers.dev/teacher">教师端</a>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="lookup-card">
+      <section class="intro" aria-labelledby="page-title">
+        <img class="campus-logo" src="/assets/njnu-grades-seal.png" alt="">
+        <div class="intro-copy">
+          <h1 id="page-title">测验成绩查询</h1>
+          <p>选择测验，查询个人成绩。</p>
+        </div>
+      </section>
+      <section class="form-panel" aria-label="成绩查询">
+        <div id="lookup-view">
+          <h2>学生信息</h2>
+          <form id="lookup-form" method="post" action="https://quiz-i-score-demo.yadongliu25.workers.dev/api/lookup" autocomplete="off" novalidate>
+            <div class="field">
+              <label for="quiz">测验</label>
+              <select id="quiz" name="quizId" required disabled>
+                <option value="">正在加载测验…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="student-name">姓名</label>
+              <input id="student-name" name="name" placeholder="请输入姓名" maxlength="80" required>
+              <p class="field-error" id="name-error" hidden>请输入姓名。</p>
+            </div>
+            <div class="field">
+              <label for="student-id">学号</label>
+              <input id="student-id" name="studentId" placeholder="请输入完整学号" maxlength="40" spellcheck="false" autocapitalize="off" required>
+              <p class="field-error" id="id-error" hidden>请输入学号。</p>
+            </div>
+            <div class="field">
+              <label for="access-code">个人查询码</label>
+              <input id="access-code" name="accessCode" type="password" placeholder="请输入个人查询码" maxlength="128" spellcheck="false" autocapitalize="off" required>
+              <p class="field-error" id="code-error" hidden>请输入个人查询码。</p>
+            </div>
+            <p id="error" class="notice" role="alert" hidden></p>
+            <button class="primary" id="submit" type="submit" disabled>查询成绩</button>
+          </form>
+          <button class="demo-button" id="fill-demo" type="button" hidden>填入虚构演示信息</button>
+          <noscript><p class="notice">请启用 JavaScript 后使用查询功能。</p></noscript>
+        </div>
+        <div id="result-view" hidden>
+          <h2 id="result-title" tabindex="-1">测验成绩</h2>
+          <p class="section-note" id="student-summary"></p>
+          <ul class="scores" id="scores" aria-label="测验成绩列表"></ul>
+          <button class="secondary" id="reset" type="button">重新查询</button>
+        </div>
+        <p class="visually-hidden" id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer frame">
+    <a href="https://yadongliu-math.github.io/">© 2026 Yadong Liu · Nanjing Normal University</a>
+  </footer>
+  <script>const form = document.querySelector('#lookup-form');
+const quiz = document.querySelector('#quiz');
+const nameInput = document.querySelector('#student-name');
+const idInput = document.querySelector('#student-id');
+const codeInput = document.querySelector('#access-code');
+const submit = document.querySelector('#submit');
+const error = document.querySelector('#error');
+const status = document.querySelector('#status');
+const demo = document.querySelector('#fill-demo');
+const lookupView = document.querySelector('#lookup-view');
+const resultView = document.querySelector('#result-view');
+const resultTitle = document.querySelector('#result-title');
+const studentSummary = document.querySelector('#student-summary');
+const scores = document.querySelector('#scores');
+const quizListUrl = new URL('quizzes', form.action);
+const fields = [
+  { input: nameInput, errorMessage: document.querySelector('#name-error') },
+  { input: idInput, errorMessage: document.querySelector('#id-error') },
+  { input: codeInput, errorMessage: document.querySelector('#code-error') },
+];
+let activeRequest = null;
+let quizListRequest = 0;
+
+function setFieldInvalid({ input, errorMessage }, invalid) {
+  errorMessage.hidden = !invalid;
+  if (invalid) {
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', errorMessage.id);
+  } else {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+}
+
+function setError(message = '') {
+  error.hidden = !message;
+  error.textContent = message;
+}
+
+function setLoading(loading) {
+  submit.disabled = loading || !quiz.value;
+  submit.textContent = loading ? '查询中…' : '查询成绩';
+  form.setAttribute('aria-busy', String(loading));
+  status.textContent = loading ? '正在查询成绩。' : '';
+}
+
+function clearPendingLookup() {
+  activeRequest?.abort();
+  activeRequest = null;
+  setLoading(false);
+  setError();
+}
+
+function updateQuizControls() {
+  demo.hidden = quiz.value !== '1';
+  setLoading(false);
+}
+
+async function loadQuizzes() {
+  const requestId = ++quizListRequest;
+  const selectedId = quiz.value;
+  quiz.disabled = true;
+  submit.disabled = true;
+  demo.hidden = true;
+  try {
+    const response = await fetch(quizListUrl, { cache: 'no-store', credentials: 'omit' });
+    if (!response.ok) throw new Error('Quiz list unavailable');
+    const { quizzes } = await response.json();
+    if (requestId !== quizListRequest) return;
+    const options = quizzes.map(({ id, title }) => new Option(title, String(id)));
+    quiz.replaceChildren(...(options.length ? options : [new Option('当前没有开放的测验', '')]));
+    if (options.some((option) => option.value === selectedId)) quiz.value = selectedId;
+    quiz.disabled = options.length === 0;
+  } catch {
+    if (requestId !== quizListRequest) return;
+    quiz.replaceChildren(new Option('暂时无法加载测验', ''));
+  }
+  updateQuizControls();
+}
+
+function clearIdentity() {
+  for (const field of fields) {
+    field.input.value = '';
+    setFieldInvalid(field, false);
+  }
+}
+
+function showResult(record, demonstration) {
+  studentSummary.textContent = record.name + ' · 学号 ' + record.maskedId + (demonstration ? ' · 虚构成绩' : '');
+  scores.replaceChildren(...record.quizzes.map(({ title, score }) => {
+    const item = document.createElement('li');
+    item.className = 'score';
+    const label = document.createElement('span');
+    label.className = 'score-name';
+    label.textContent = title;
+    const value = document.createElement('strong');
+    value.className = 'score-value';
+    value.textContent = score;
+    item.append(label, value);
+    return item;
+  }));
+  clearIdentity();
+  lookupView.hidden = true;
+  resultView.hidden = false;
+  resultTitle.focus();
+}
+
+for (const field of fields) {
+  field.input.addEventListener('input', () => {
+    setFieldInvalid(field, false);
+    clearPendingLookup();
+  });
+}
+
+quiz.addEventListener('change', () => {
+  clearPendingLookup();
+  updateQuizControls();
+});
+
+demo.addEventListener('click', () => {
+  clearPendingLookup();
+  for (const field of fields) setFieldInvalid(field, false);
+  nameInput.value = '演示同学';
+  idInput.value = '00010001';
+  codeInput.value = 'QUIZ-DEMO-2026';
+  submit.focus();
+});
+
+document.querySelector('#reset').addEventListener('click', () => {
+  resultView.hidden = true;
+  studentSummary.textContent = '';
+  scores.replaceChildren();
+  lookupView.hidden = false;
+  nameInput.focus();
+  loadQuizzes();
+});
+
+window.addEventListener('pagehide', () => {
+  clearPendingLookup();
+  clearIdentity();
+  studentSummary.textContent = '';
+  scores.replaceChildren();
+  resultView.hidden = true;
+  lookupView.hidden = false;
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) loadQuizzes();
+});
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  clearPendingLookup();
+  const quizId = quiz.value;
+  if (!quizId) return;
+  const name = nameInput.value.trim();
+  const studentId = idInput.value.trim();
+  const accessCode = codeInput.value.trim();
+  const missing = fields.find(({ input }) => !input.value.trim());
+  for (const field of fields) setFieldInvalid(field, !field.input.value.trim());
+  if (missing) {
+    missing.input.focus();
+    return;
+  }
+
+  const request = new AbortController();
+  activeRequest = request;
+  setLoading(true);
+
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ quizId, name, studentId, accessCode }),
+      signal: request.signal,
+      cache: 'no-store',
+      credentials: 'omit',
+    });
+    if (activeRequest !== request) return;
+    if (response.status === 410) {
+      setError('该测验已结束查询。');
+      await loadQuizzes();
+      return;
+    }
+    if (response.status === 404) {
+      setError('未查询到匹配的成绩，请核对测验、姓名、学号和查询码。');
+      await loadQuizzes();
+      return;
+    }
+    if (!response.ok) throw new Error('Lookup failed');
+    const record = await response.json();
+    if (activeRequest === request) showResult(record, quizId === '1' && accessCode === 'QUIZ-DEMO-2026');
+  } catch {
+    if (activeRequest === request) setError('暂时无法查询，请稍后重试。');
+  } finally {
+    if (activeRequest === request) {
+      activeRequest = null;
+      setLoading(false);
+    }
+  }
+});
+
+loadQuizzes();
+</script>
+</body>
+</html>
