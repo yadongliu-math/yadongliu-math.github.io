@@ -139,6 +139,8 @@ html {
 }
 #njnu-index .section-heading h2 { font-size: clamp(1.18rem, 2.25vw, 1.5rem); line-height: 1.17; letter-spacing: -.036em; font-weight: 735; }
 #njnu-index .section-heading a { font-size: .9rem; font-weight: 650; }
+#njnu-index .upcoming-list { margin: 0; padding-inline-start: 1.25rem; }
+#njnu-index .upcoming-list li + li { margin-block-start: .45rem; }
 #njnu-index .section-meta { color: var(--muted); font-size: .875rem; }
 #njnu-index .research-topics { border-left: 4px solid var(--green); padding: 0 clamp(.75rem, 2.5vw, 1.4rem); list-style: none; background: var(--light); }
 #njnu-index .research-item { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: .25rem 1rem; align-items: baseline; padding-block: .83rem; }
